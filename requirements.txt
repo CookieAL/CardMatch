@@ -1,0 +1,14 @@
+numpy
+scipy
+scikit-learn
+scikit-image
+opencv-python-headless
+Pillow
+torch
+torchvision
+matplotlib
+pandas
+requests
+kagglehub
+ipython
+pytest

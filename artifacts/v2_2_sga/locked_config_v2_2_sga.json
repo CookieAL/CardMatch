@@ -1,0 +1,1866 @@
+{
+  "schema": "cardmatch_locked_v2_2_sga",
+  "version": "2.2.0",
+  "academic_methodology": "TEL-U Classroom Simple Genetic Algorithm (Binary Chromosome, Roulette Wheel, 1-Point Crossover, Per-Bit Mutation, Generational Replacement, Best-Ever Tracking)",
+  "primary_sga_variant": "unified_candA_12bit",
+  "catalog_fingerprint": "bfc55aeb2385df5612deffac174363e7278d4505f0a7a65d3d21e3d1c1c1ec19",
+  "v2_feature_fingerprint": "805a9b31743ecc5fb7743671",
+  "eval_cache_fingerprint": "22b3e1b94d71f87f8240a854",
+  "eval_cache_dir": "artifacts/v2_2_sga/eval_caches/22b3e1b94d71f87f8240a854",
+  "illumination_mode": "none",
+  "enable_localization": true,
+  "localization_engine": "preprocess_v2_1",
+  "routing_mode": "franchise_first",
+  "compute_diagnostic_top5_on_reject": true,
+  "sga_hyperparameters": {
+    "population": 24,
+    "generations": 30,
+    "crossover_prob": 0.85,
+    "mutation_prob": 0.01,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "penalty": 0.01,
+    "fitness_eps": 0.05,
+    "franchise_fitness_mode": "inverse_error",
+    "identity_fitness_mode": "direct_nonnegative"
+  },
+  "knn_only": {
+    "franchise": {
+      "weights": [
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333
+      ],
+      "active_dims": 922,
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true
+    },
+    "identity": {
+      "weights": [
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333,
+        0.08333333333333333
+      ],
+      "active_dims": 922,
+      "k": 1,
+      "voting": "distance"
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.59537,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.54737,
+        "yugioh": 0.55599
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.65972,
+        "yugioh": 0.60462
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.92,
+        "yugioh": 0.9
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.77136,
+        "yugioh": 0.74206
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8267,
+        "supported_wrong_accept_rate": 0.0,
+        "supported_false_reject_rate": 0.1733,
+        "supported_unconfirmed_correct_rate": 0.0017,
+        "negative_reject_rate": 1.0,
+        "negative_false_accept_rate": 0.0,
+        "balanced_open_set_acc": 0.9133,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7433,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.2567
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.09
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 1.0,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9875,
+            "unconfirmed_rate": 0.0125,
+            "false_accept_rate": 0.0
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.47862,
+      "max_ratio_confident": 0.86,
+      "max_ratio_ambiguous": 0.91,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.9133,
+        "val_known_correct_accept_rate": 0.9133,
+        "val_known_false_reject_rate": 0.0867,
+        "val_unknown_reject_rate": 0.9458,
+        "val_unknown_false_accept_rate": 0.0542,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "sga_knn": {
+    "franchise": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "110110011111",
+      "raw_integers": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "weights": [
+        0.1111111111111111,
+        0.1111111111111111,
+        0.0,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.0,
+        0.0,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111
+      ],
+      "active_groups": 9,
+      "active_dims": 699,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_hog",
+        "artwork_lbp",
+        "text_hog",
+        "text_color_lab",
+        "full_layout_edge_dct"
+      ],
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "seed": 22,
+      "found_at_generation": 28
+    },
+    "identity": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "010001100000",
+      "raw_integers": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        0.0,
+        0.3333333333333333,
+        0.0,
+        0.0,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "active_groups": 3,
+      "active_dims": 287,
+      "active_group_names": [
+        "header_hog",
+        "artwork_dct_lum",
+        "artwork_spatial_ab"
+      ],
+      "k": 1,
+      "voting": "distance",
+      "seed": 33,
+      "found_at_generation": 2
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.41133,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.34619,
+        "yugioh": 0.29224
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.47225,
+        "yugioh": 0.58664
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.93,
+        "yugioh": 0.89
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.65135,
+        "yugioh": 0.67463
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8667,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.13,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9786,
+        "negative_false_accept_rate": 0.0214,
+        "balanced_open_set_acc": 0.9226,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8233,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0267,
+            "false_reject_rate": 0.1733
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 1.0,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9625,
+            "definitive_unsupported_rate": 0.8625,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0375
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.62857,
+      "max_ratio_confident": 0.82,
+      "max_ratio_ambiguous": 0.87,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.9167,
+        "val_known_correct_accept_rate": 0.9167,
+        "val_known_false_reject_rate": 0.0833,
+        "val_unknown_reject_rate": 0.9521,
+        "val_unknown_false_accept_rate": 0.0479,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "sga_candA_12bit": {
+    "franchise": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "110110011111",
+      "raw_integers": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "weights": [
+        0.1111111111111111,
+        0.1111111111111111,
+        0.0,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.0,
+        0.0,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111,
+        0.1111111111111111
+      ],
+      "active_groups": 9,
+      "active_dims": 699,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_hog",
+        "artwork_lbp",
+        "text_hog",
+        "text_color_lab",
+        "full_layout_edge_dct"
+      ],
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "seed": 22,
+      "found_at_generation": 28
+    },
+    "identity": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "010001100000",
+      "raw_integers": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        0.0,
+        0.3333333333333333,
+        0.0,
+        0.0,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "active_groups": 3,
+      "active_dims": 287,
+      "active_group_names": [
+        "header_hog",
+        "artwork_dct_lum",
+        "artwork_spatial_ab"
+      ],
+      "k": 1,
+      "voting": "distance",
+      "seed": 33,
+      "found_at_generation": 2
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.41133,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.34619,
+        "yugioh": 0.29224
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.47225,
+        "yugioh": 0.58664
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.93,
+        "yugioh": 0.89
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.65135,
+        "yugioh": 0.67463
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8667,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.13,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9786,
+        "negative_false_accept_rate": 0.0214,
+        "balanced_open_set_acc": 0.9226,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8233,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0267,
+            "false_reject_rate": 0.1733
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 1.0,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9625,
+            "definitive_unsupported_rate": 0.8625,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0375
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.62857,
+      "max_ratio_confident": 0.82,
+      "max_ratio_ambiguous": 0.87,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.9167,
+        "val_known_correct_accept_rate": 0.9167,
+        "val_known_false_reject_rate": 0.0833,
+        "val_unknown_reject_rate": 0.9521,
+        "val_unknown_false_accept_rate": 0.0479,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "sga_candB_48bit": {
+    "franchise": {
+      "representation": "binary_weighting",
+      "bits_per_group": 4,
+      "bits": "011101100101101110000000000010101111011110001001",
+      "raw_integers": [
+        7,
+        6,
+        5,
+        11,
+        8,
+        0,
+        0,
+        10,
+        15,
+        7,
+        8,
+        9
+      ],
+      "weights": [
+        0.08139534883720931,
+        0.06976744186046512,
+        0.05813953488372093,
+        0.12790697674418605,
+        0.09302325581395349,
+        0.0,
+        0.0,
+        0.11627906976744186,
+        0.1744186046511628,
+        0.08139534883720931,
+        0.09302325581395349,
+        0.10465116279069768
+      ],
+      "active_groups": 10,
+      "active_dims": 731,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "header_color_lab",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_hog",
+        "artwork_lbp",
+        "text_hog",
+        "text_color_lab",
+        "full_layout_edge_dct"
+      ],
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "seed": 22,
+      "found_at_generation": 11
+    },
+    "identity": {
+      "representation": "binary_weighting",
+      "bits_per_group": 4,
+      "bits": "011011010101000001110110100011010111110100110000",
+      "raw_integers": [
+        6,
+        13,
+        5,
+        0,
+        7,
+        6,
+        8,
+        13,
+        7,
+        13,
+        3,
+        0
+      ],
+      "weights": [
+        0.07407407407407407,
+        0.16049382716049382,
+        0.06172839506172839,
+        0.0,
+        0.08641975308641975,
+        0.07407407407407407,
+        0.09876543209876543,
+        0.16049382716049382,
+        0.08641975308641975,
+        0.16049382716049382,
+        0.037037037037037035,
+        0.0
+      ],
+      "active_groups": 10,
+      "active_dims": 775,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "header_color_lab",
+        "artwork_color_hsv",
+        "artwork_dct_lum",
+        "artwork_spatial_ab",
+        "artwork_hog",
+        "artwork_lbp",
+        "text_hog",
+        "text_color_lab"
+      ],
+      "k": 1,
+      "voting": "distance",
+      "seed": 22,
+      "found_at_generation": 3
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.39673,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.33638,
+        "yugioh": 0.28727
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.46963,
+        "yugioh": 0.49056
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.93,
+        "yugioh": 0.92
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.6259,
+        "yugioh": 0.59185
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8717,
+        "supported_wrong_accept_rate": 0.0067,
+        "supported_false_reject_rate": 0.1217,
+        "supported_unconfirmed_correct_rate": 0.0117,
+        "negative_reject_rate": 0.9714,
+        "negative_false_accept_rate": 0.0286,
+        "balanced_open_set_acc": 0.9215,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8267,
+            "wrong_accept_rate": 0.01,
+            "unconfirmed_correct_rate": 0.0233,
+            "false_reject_rate": 0.1633
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9167,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.08
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.9833,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9625,
+            "definitive_unsupported_rate": 0.8625,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0375
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.45882,
+      "max_ratio_confident": 0.82,
+      "max_ratio_ambiguous": 0.87,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.9167,
+        "val_known_correct_accept_rate": 0.9167,
+        "val_known_false_reject_rate": 0.0833,
+        "val_unknown_reject_rate": 0.9563,
+        "val_unknown_false_accept_rate": 0.0437,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "random_control_12bit": {
+    "franchise": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "110110010101",
+      "raw_integers": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "weights": [
+        0.14285714285714285,
+        0.14285714285714285,
+        0.0,
+        0.14285714285714285,
+        0.14285714285714285,
+        0.0,
+        0.0,
+        0.14285714285714285,
+        0.0,
+        0.14285714285714285,
+        0.0,
+        0.14285714285714285
+      ],
+      "active_groups": 7,
+      "active_dims": 595,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_hog",
+        "text_hog",
+        "full_layout_edge_dct"
+      ],
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "seed": 33,
+      "found_at_generation": 10
+    },
+    "identity": {
+      "representation": "binary_selection",
+      "bits_per_group": 1,
+      "bits": "010101100000",
+      "raw_integers": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        0.0,
+        0.25,
+        0.0,
+        0.25,
+        0.0,
+        0.25,
+        0.25,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "active_groups": 4,
+      "active_dims": 351,
+      "active_group_names": [
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_dct_lum",
+        "artwork_spatial_ab"
+      ],
+      "k": 1,
+      "voting": "distance",
+      "seed": 33,
+      "found_at_generation": 70
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.43469,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.44959,
+        "yugioh": 0.31467
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.51745,
+        "yugioh": 0.60306
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.89,
+        "yugioh": 0.89
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.69488,
+        "yugioh": 0.69352
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8733,
+        "supported_wrong_accept_rate": 0.0017,
+        "supported_false_reject_rate": 0.125,
+        "supported_unconfirmed_correct_rate": 0.0167,
+        "negative_reject_rate": 0.9857,
+        "negative_false_accept_rate": 0.0143,
+        "balanced_open_set_acc": 0.9295,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8333,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0333,
+            "false_reject_rate": 0.1633
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9133,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.95,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9875,
+            "definitive_unsupported_rate": 0.875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0125
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.5526,
+      "max_ratio_confident": 0.76,
+      "max_ratio_ambiguous": 0.81,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.91,
+        "val_known_correct_accept_rate": 0.91,
+        "val_known_false_reject_rate": 0.09,
+        "val_unknown_reject_rate": 0.9563,
+        "val_unknown_false_accept_rate": 0.0437,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "random_control_48bit": {
+    "franchise": {
+      "representation": "binary_weighting",
+      "bits_per_group": 4,
+      "bits": "110010100000111111110011000100110100100110011101",
+      "raw_integers": [
+        12,
+        10,
+        0,
+        15,
+        15,
+        3,
+        1,
+        3,
+        4,
+        9,
+        9,
+        13
+      ],
+      "weights": [
+        0.1276595744680851,
+        0.10638297872340426,
+        0.0,
+        0.1595744680851064,
+        0.1595744680851064,
+        0.031914893617021274,
+        0.010638297872340425,
+        0.031914893617021274,
+        0.0425531914893617,
+        0.09574468085106383,
+        0.09574468085106383,
+        0.13829787234042554
+      ],
+      "active_groups": 11,
+      "active_dims": 890,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_dct_lum",
+        "artwork_spatial_ab",
+        "artwork_hog",
+        "artwork_lbp",
+        "text_hog",
+        "text_color_lab",
+        "full_layout_edge_dct"
+      ],
+      "k": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "seed": 22,
+      "found_at_generation": 331
+    },
+    "identity": {
+      "representation": "binary_weighting",
+      "bits_per_group": 4,
+      "bits": "111111100000011110011010111111110000110001110000",
+      "raw_integers": [
+        15,
+        14,
+        0,
+        7,
+        9,
+        10,
+        15,
+        15,
+        0,
+        12,
+        7,
+        0
+      ],
+      "weights": [
+        0.14423076923076922,
+        0.1346153846153846,
+        0.0,
+        0.0673076923076923,
+        0.08653846153846154,
+        0.09615384615384616,
+        0.14423076923076922,
+        0.14423076923076922,
+        0.0,
+        0.11538461538461539,
+        0.0673076923076923,
+        0.0
+      ],
+      "active_groups": 9,
+      "active_dims": 767,
+      "active_group_names": [
+        "border_color_lab",
+        "header_hog",
+        "artwork_color_lab",
+        "artwork_color_hsv",
+        "artwork_dct_lum",
+        "artwork_spatial_ab",
+        "artwork_hog",
+        "text_hog",
+        "text_color_lab"
+      ],
+      "k": 1,
+      "voting": "distance",
+      "seed": 22,
+      "found_at_generation": 147
+    },
+    "franchise_rejection": {
+      "mode": "hybrid_margin",
+      "k_neighbors": 5,
+      "voting": "distance",
+      "class_balanced": true,
+      "global_max_dist": 0.48603,
+      "per_franchise_core_max_dist": {
+        "pokemon": 0.48835,
+        "yugioh": 0.35581
+      },
+      "per_franchise_shift_max_dist": {
+        "pokemon": 0.5286,
+        "yugioh": 0.46425
+      },
+      "per_franchise_shift_max_ratio": {
+        "pokemon": 0.93,
+        "yugioh": 0.92
+      },
+      "per_franchise_borderline_max_dist": {
+        "pokemon": 0.70777,
+        "yugioh": 0.6707
+      },
+      "min_vote_confidence": 0.6,
+      "shift_min_vote_confidence": 0.8,
+      "borderline_max_ratio": 0.89,
+      "enable_unconfirmed_tier": true,
+      "calibration_metrics": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8633,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.1333,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9929,
+        "negative_false_accept_rate": 0.0071,
+        "balanced_open_set_acc": 0.9281,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8233,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.02,
+            "false_reject_rate": 0.1733
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9033,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0067,
+            "false_reject_rate": 0.0933
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.95,
+            "unconfirmed_rate": 0.0333,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0
+          }
+        }
+      }
+    },
+    "identity_rejection": {
+      "max_d1": 0.52294,
+      "max_ratio_confident": 0.8,
+      "max_ratio_ambiguous": 0.85,
+      "calibration_metrics": {
+        "val_known_accept_rate": 0.9133,
+        "val_known_correct_accept_rate": 0.9133,
+        "val_known_false_reject_rate": 0.0867,
+        "val_unknown_reject_rate": 0.9542,
+        "val_unknown_false_accept_rate": 0.0458,
+        "val_precision_among_accepted_known": 1.0,
+        "n_val_known": 300,
+        "n_val_unknown": 480
+      }
+    }
+  },
+  "validation_rejection_mode_ablation": {
+    "knn_only": {
+      "global": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.815,
+        "supported_wrong_accept_rate": 0.01,
+        "supported_false_reject_rate": 0.175,
+        "supported_unconfirmed_correct_rate": 0.01,
+        "negative_reject_rate": 0.9429,
+        "negative_false_accept_rate": 0.0571,
+        "balanced_open_set_acc": 0.8789,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7133,
+            "wrong_accept_rate": 0.02,
+            "unconfirmed_correct_rate": 0.0167,
+            "false_reject_rate": 0.2667
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9167,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.0833
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.8667,
+            "definitive_unsupported_rate": 0.8667,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.1333
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9875,
+            "unconfirmed_rate": 0.0125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "class_conditional": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8417,
+        "supported_wrong_accept_rate": 0.0,
+        "supported_false_reject_rate": 0.1583,
+        "supported_unconfirmed_correct_rate": 0.005,
+        "negative_reject_rate": 0.8714,
+        "negative_false_accept_rate": 0.1286,
+        "balanced_open_set_acc": 0.8565,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.78,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0067,
+            "false_reject_rate": 0.22
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9033,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.0967
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.7,
+            "definitive_unsupported_rate": 0.6833,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.3
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9875,
+            "unconfirmed_rate": 0.0125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "hybrid_margin": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8267,
+        "supported_wrong_accept_rate": 0.0,
+        "supported_false_reject_rate": 0.1733,
+        "supported_unconfirmed_correct_rate": 0.0017,
+        "negative_reject_rate": 1.0,
+        "negative_false_accept_rate": 0.0,
+        "balanced_open_set_acc": 0.9133,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7433,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.2567
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.09
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 1.0,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9875,
+            "unconfirmed_rate": 0.0125,
+            "false_accept_rate": 0.0
+          }
+        }
+      }
+    },
+    "sga_candA_12bit": {
+      "global": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8317,
+        "supported_wrong_accept_rate": 0.005,
+        "supported_false_reject_rate": 0.1633,
+        "supported_unconfirmed_correct_rate": 0.05,
+        "negative_reject_rate": 0.95,
+        "negative_false_accept_rate": 0.05,
+        "balanced_open_set_acc": 0.8908,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7467,
+            "wrong_accept_rate": 0.01,
+            "unconfirmed_correct_rate": 0.0967,
+            "false_reject_rate": 0.2433
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9167,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.0833
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.8833,
+            "definitive_unsupported_rate": 0.8667,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.1167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.875,
+            "unconfirmed_rate": 0.125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "class_conditional": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.86,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.1367,
+        "supported_unconfirmed_correct_rate": 0.0317,
+        "negative_reject_rate": 0.9571,
+        "negative_false_accept_rate": 0.0429,
+        "balanced_open_set_acc": 0.9086,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8267,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0467,
+            "false_reject_rate": 0.17
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.8933,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0167,
+            "false_reject_rate": 0.1033
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9,
+            "definitive_unsupported_rate": 0.9,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.1
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.875,
+            "unconfirmed_rate": 0.125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "hybrid_margin": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8667,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.13,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9786,
+        "negative_false_accept_rate": 0.0214,
+        "balanced_open_set_acc": 0.9226,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8233,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0267,
+            "false_reject_rate": 0.1733
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 1.0,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9625,
+            "definitive_unsupported_rate": 0.8625,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0375
+          }
+        }
+      }
+    },
+    "sga_candB_48bit": {
+      "global": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.82,
+        "supported_wrong_accept_rate": 0.005,
+        "supported_false_reject_rate": 0.175,
+        "supported_unconfirmed_correct_rate": 0.055,
+        "negative_reject_rate": 0.9357,
+        "negative_false_accept_rate": 0.0643,
+        "balanced_open_set_acc": 0.8779,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.73,
+            "wrong_accept_rate": 0.01,
+            "unconfirmed_correct_rate": 0.1067,
+            "false_reject_rate": 0.26
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.09
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.85,
+            "definitive_unsupported_rate": 0.8333,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.15
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.8875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "class_conditional": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8567,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.14,
+        "supported_unconfirmed_correct_rate": 0.0283,
+        "negative_reject_rate": 0.9357,
+        "negative_false_accept_rate": 0.0643,
+        "balanced_open_set_acc": 0.8962,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.82,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0433,
+            "false_reject_rate": 0.1767
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.8933,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0133,
+            "false_reject_rate": 0.1033
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.85,
+            "definitive_unsupported_rate": 0.8167,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.15
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.8875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "hybrid_margin": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8717,
+        "supported_wrong_accept_rate": 0.0067,
+        "supported_false_reject_rate": 0.1217,
+        "supported_unconfirmed_correct_rate": 0.0117,
+        "negative_reject_rate": 0.9714,
+        "negative_false_accept_rate": 0.0286,
+        "balanced_open_set_acc": 0.9215,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8267,
+            "wrong_accept_rate": 0.01,
+            "unconfirmed_correct_rate": 0.0233,
+            "false_reject_rate": 0.1633
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9167,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.08
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.9833,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9625,
+            "definitive_unsupported_rate": 0.8625,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0375
+          }
+        }
+      }
+    },
+    "random_control_12bit": {
+      "global": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8267,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.17,
+        "supported_unconfirmed_correct_rate": 0.0583,
+        "negative_reject_rate": 0.95,
+        "negative_false_accept_rate": 0.05,
+        "balanced_open_set_acc": 0.8883,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7367,
+            "wrong_accept_rate": 0.0067,
+            "unconfirmed_correct_rate": 0.1133,
+            "false_reject_rate": 0.2567
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9167,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.0833
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.8833,
+            "definitive_unsupported_rate": 0.8833,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.1167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.8875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "class_conditional": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8617,
+        "supported_wrong_accept_rate": 0.0017,
+        "supported_false_reject_rate": 0.1367,
+        "supported_unconfirmed_correct_rate": 0.0367,
+        "negative_reject_rate": 0.9643,
+        "negative_false_accept_rate": 0.0357,
+        "balanced_open_set_acc": 0.913,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8333,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.05,
+            "false_reject_rate": 0.1667
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.89,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0233,
+            "false_reject_rate": 0.1067
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9333,
+            "definitive_unsupported_rate": 0.8667,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0667
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9875,
+            "definitive_unsupported_rate": 0.875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0125
+          }
+        }
+      },
+      "hybrid_margin": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8733,
+        "supported_wrong_accept_rate": 0.0017,
+        "supported_false_reject_rate": 0.125,
+        "supported_unconfirmed_correct_rate": 0.0167,
+        "negative_reject_rate": 0.9857,
+        "negative_false_accept_rate": 0.0143,
+        "balanced_open_set_acc": 0.9295,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8333,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0333,
+            "false_reject_rate": 0.1633
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9133,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.95,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 0.9875,
+            "definitive_unsupported_rate": 0.875,
+            "unconfirmed_rate": 0.1125,
+            "false_accept_rate": 0.0125
+          }
+        }
+      }
+    },
+    "random_control_48bit": {
+      "global": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8383,
+        "supported_wrong_accept_rate": 0.0083,
+        "supported_false_reject_rate": 0.1533,
+        "supported_unconfirmed_correct_rate": 0.0367,
+        "negative_reject_rate": 0.9214,
+        "negative_false_accept_rate": 0.0786,
+        "balanced_open_set_acc": 0.8799,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.7567,
+            "wrong_accept_rate": 0.0167,
+            "unconfirmed_correct_rate": 0.07,
+            "false_reject_rate": 0.2267
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.92,
+            "wrong_accept_rate": 0.0,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.08
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.8167,
+            "definitive_unsupported_rate": 0.7833,
+            "unconfirmed_rate": 0.0,
+            "false_accept_rate": 0.1833
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "class_conditional": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.87,
+        "supported_wrong_accept_rate": 0.0067,
+        "supported_false_reject_rate": 0.1233,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9857,
+        "negative_false_accept_rate": 0.0143,
+        "balanced_open_set_acc": 0.9279,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.83,
+            "wrong_accept_rate": 0.01,
+            "unconfirmed_correct_rate": 0.0233,
+            "false_reject_rate": 0.16
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.91,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0033,
+            "false_reject_rate": 0.0867
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9667,
+            "definitive_unsupported_rate": 0.8667,
+            "unconfirmed_rate": 0.0333,
+            "false_accept_rate": 0.0333
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0
+          }
+        }
+      },
+      "hybrid_margin": {
+        "n_supported": 600,
+        "n_negative": 140,
+        "supported_correct_accept_rate": 0.8633,
+        "supported_wrong_accept_rate": 0.0033,
+        "supported_false_reject_rate": 0.1333,
+        "supported_unconfirmed_correct_rate": 0.0133,
+        "negative_reject_rate": 0.9929,
+        "negative_false_accept_rate": 0.0071,
+        "balanced_open_set_acc": 0.9281,
+        "per_franchise": {
+          "pokemon": {
+            "n": 300,
+            "correct_accept_rate": 0.8233,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.02,
+            "false_reject_rate": 0.1733
+          },
+          "yugioh": {
+            "n": 300,
+            "correct_accept_rate": 0.9033,
+            "wrong_accept_rate": 0.0033,
+            "unconfirmed_correct_rate": 0.0067,
+            "false_reject_rate": 0.0933
+          }
+        },
+        "negatives_by_type": {
+          "mtg": {
+            "n": 60,
+            "reject_rate": 0.9833,
+            "definitive_unsupported_rate": 0.95,
+            "unconfirmed_rate": 0.0333,
+            "false_accept_rate": 0.0167
+          },
+          "noncard": {
+            "n": 80,
+            "reject_rate": 1.0,
+            "definitive_unsupported_rate": 0.9,
+            "unconfirmed_rate": 0.1,
+            "false_accept_rate": 0.0
+          }
+        }
+      }
+    }
+  },
+  "validation_model_selection_audit": {
+    "selection_policy": "VALIDATION_EVIDENCE_ONLY",
+    "selected_primary_sga_variant": "unified_candA_12bit",
+    "franchise_comparison_val": {
+      "knn_only": {
+        "active_dims": 922,
+        "val_primary": 0.922212,
+        "val_fitness": 7.257526,
+        "val_hybrid_margin_bal_acc": 0.9133
+      },
+      "sga_candA_12bit": {
+        "active_dims": 699,
+        "val_primary": 0.943349,
+        "val_fitness": 8.754088,
+        "val_hybrid_margin_bal_acc": 0.9226,
+        "unique_evals": 634
+      },
+      "sga_candB_48bit": {
+        "active_dims": 731,
+        "val_primary": 0.942955,
+        "val_fitness": 8.697663,
+        "val_hybrid_margin_bal_acc": 0.9215,
+        "unique_evals": 1713
+      },
+      "random_control_12bit": {
+        "active_dims": 595,
+        "val_primary": 0.943071,
+        "val_fitness": 8.819714,
+        "val_hybrid_margin_bal_acc": 0.9295,
+        "unique_evals": 633
+      },
+      "random_control_48bit": {
+        "active_dims": 890,
+        "val_primary": 0.943805,
+        "val_fitness": 8.632006,
+        "val_hybrid_margin_bal_acc": 0.9281,
+        "unique_evals": 1713
+      }
+    },
+    "identity_comparison_val": {
+      "knn_only": {
+        "active_dims": 922,
+        "val_primary": 0.805122,
+        "val_fitness": 0.795122,
+        "val_stage2_known_accept": 0.9133,
+        "val_stage2_unknown_reject": 0.9458
+      },
+      "sga_candA_12bit": {
+        "active_dims": 287,
+        "val_primary": 0.813378,
+        "val_fitness": 0.810265,
+        "val_stage2_known_accept": 0.9167,
+        "val_stage2_unknown_reject": 0.9521,
+        "unique_evals": 872
+      },
+      "sga_candB_48bit": {
+        "active_dims": 775,
+        "val_primary": 0.814889,
+        "val_fitness": 0.806483,
+        "val_stage2_known_accept": 0.9167,
+        "val_stage2_unknown_reject": 0.9563,
+        "unique_evals": 1713
+      },
+      "random_control_12bit": {
+        "active_dims": 351,
+        "val_primary": 0.815122,
+        "val_fitness": 0.811315,
+        "val_stage2_known_accept": 0.91,
+        "val_stage2_unknown_reject": 0.9563,
+        "unique_evals": 870
+      },
+      "random_control_48bit": {
+        "active_dims": 767,
+        "val_primary": 0.816822,
+        "val_fitness": 0.808503,
+        "val_stage2_known_accept": 0.9133,
+        "val_stage2_unknown_reject": 0.9542,
+        "unique_evals": 1713
+      }
+    }
+  },
+  "partition_provenance_audit": {
+    "schema": "cardmatch_partition_provenance_audit_v1",
+    "untouched_final_test_available": false,
+    "untouched_final_test_status": "BLOCKED_PENDING_INDEPENDENT_PHYSICAL_PHOTOS_AT13",
+    "summary": "All CardMatch v2.2 SGA chromosomes, model selection (Cand A 12-bit over Cand B 48-bit), and Stage-1/Stage-2 rejection thresholds were fitted and selected strictly on validation splits with zero v2.2 test or 5-photo leakage. However, the historical v2/v2.1 evaluation partitions were previously evaluated across v2 and v2.1 (and test_known_idx directly influenced v2 Stage 5A routing selection in tcg/run_experiments.py). Therefore, reusing those historical v2/v2.1 partitions in v2.2 is strictly labeled as Historical Benchmarking / Regression Evaluation rather than an untouched final test set. The 5 genuine physical Pokemon photographs in queries/photos/ remain strictly development diagnostics only.",
+    "partitions": {
+      "validation_splits": {
+        "role": "model_fitting_sga_search_threshold_calibration_and_model_selection",
+        "contents": "val_unknown (240 clean + 240 mod + 120 hard), val_known (300 mod + 150 hard), MTG M21 (60), NonCard val (80)",
+        "used_for_v2_2_selection": true
+      },
+      "historical_v2_v21_test_partitions": {
+        "honest_label": "historical_benchmark_and_regression_evaluation",
+        "is_untouched_final_test_set": false,
+        "used_in_v2_2_fitting_or_selection": false,
+        "previously_evaluated_in_v2_and_v2_1": true,
+        "influenced_prior_development": true,
+        "evidence": [
+          "test_known_idx (n=300) directly selected routing_mode='franchise_first' in CardMatch v2 Stage 5A (tcg/run_experiments.py:826-851).",
+          "fr_test_idx (n=6,220), test_known_idx (mild/mod/hard/rot90), hard_pairs (n=100), test_unknown_idx (240 clean / 120 photo), MTG DMU (n=60), NonCard test (n=80), and degenerate (n=6) were observed across v2 and v2.1 before v2.2 development."
+        ]
+      },
+      "five_genuine_pokemon_photos": {
+        "path": "queries/photos/WhatsApp Image 2026-12-14...",
+        "honest_label": "development_diagnostics_ONLY",
+        "is_untouched_final_test_set": false,
+        "influenced_v2_1_localization_and_rejection_design": true,
+        "used_in_v2_2_fitting_or_selection": false
+      },
+      "independent_physical_user_photos_AT13": {
+        "honest_label": "untouched_final_test_PENDING_COLLECTION",
+        "status": "BLOCKED",
+        "requirement": "Collect disjoint smartphone val and untouched test capture sessions (excluding the 5 dev photos) and evaluate once via tcg/eval_user_queries.py."
+      }
+    }
+  },
+  "provenance": {
+    "franchise_selected_on_validation": "candA_12bit",
+    "identity_selected_on_validation": "candA_12bit",
+    "calibration_note": "Strictly validation-calibrated on unseen-identity validation splits (240 clean + 240 moderate + 120 hard + 60 MTG M21 + 80 NonCard val); zero test or 5-dev-photo leakage.",
+    "lecture_references_verified": [
+      "references/12_Optimasi_AG_part1_2025-TELU.pdf",
+      "references/13_Optimasi_AG_case 1_2025-TELU.pdf",
+      "references/13_Optimasi_AG_case 2_2025-TELU.pdf",
+      "references/14_Optimasi_part3_2025-TELU.pdf"
+    ]
+  }
+}

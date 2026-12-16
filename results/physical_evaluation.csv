@@ -1,0 +1,15 @@
+split,scenario,model,n,correct,correctness_pct
+val,known_indexed,KNN-only,10,5,50.0
+val,known_indexed,SGA-KNN,10,5,50.0
+val,unsupported_game,KNN-only,5,5,100.0
+val,unsupported_game,SGA-KNN,5,5,100.0
+val,noncard,KNN-only,5,5,100.0
+val,noncard,SGA-KNN,5,5,100.0
+test,known_indexed,KNN-only,7,6,85.7143
+test,known_indexed,SGA-KNN,7,6,85.7143
+test,unknown_supported,KNN-only,3,2,66.6667
+test,unknown_supported,SGA-KNN,3,3,100.0
+test,unsupported_game,KNN-only,5,4,80.0
+test,unsupported_game,SGA-KNN,5,5,100.0
+test,noncard,KNN-only,5,5,100.0
+test,noncard,SGA-KNN,5,5,100.0

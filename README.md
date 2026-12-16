@@ -2,9 +2,7 @@
 
 **Identifikasi Kartu Pokémon dan Yu-Gi-Oh! dari Foto Menggunakan KNN dengan Optimasi Algoritma Genetika**
 
-Tugas Besar Kecerdasan Buatan · S1 Teknik Komputer, Universitas Telkom · 2026/2027
-
-CardMatch menggunakan K-Nearest Neighbors (KNN) untuk mengenali kartu dari foto. Simple Genetic Algorithm (SGA) digunakan untuk memilih feature group yang dipakai KNN. Optimasi dilakukan sebelum inference, bukan setiap kali foto baru dimasukkan.
+CardMatch menggunakan K-Nearest Neighbors (KNN) untuk mengenali kartu dari foto. Simple Genetic Algorithm (SGA) digunakan untuk memilih feature group yang dipakai KNN dengan Optimasi yang dilakukan sebelum inference.
 
 ## Cara kerja
 
@@ -87,10 +85,7 @@ Dependency list ini merupakan daftar kebutuhan, bukan environment lock. Pengujia
 - [Ringkasan pengujian fisik (CSV)](results/physical_evaluation.csv)
 - [Recorded SGA trace](artifacts/v2_2_sga/sga_recorded_gen1_trace.md)
 
-## Materi kuliah dan batasan
+## Disclaimer
+Lihat `RELEASE_NOTES.md` untuk batasan reproducibility dan hash bukti.
 
-Metode utama SGA mengacu pada B. Irawan, *Algoritma Genetika Part 1*, Universitas Telkom, 38 slide: alur SGA (15), binary representation (16–17), fitness (18–22), Roulette Wheel (23–27), crossover (28–30), mutation (31–34), dan termination (36). KNN mengacu pada materi Pengenalan Pola berbasis Pembelajaran Mesin. Feature extraction dan OpenCV merupakan teknik pendukung. PDF materi kuliah tidak didistribusikan di sini.
-
-Source v2.2 Phase 12B dipertahankan tanpa perubahan logika. Notebook publik merupakan salinan dengan output eksekusi dan NIM dihapus; arsip asli tetap berada di workspace. Lihat `RELEASE_NOTES.md` untuk batasan reproducibility dan hash bukti.
-
-Pengembangan menggunakan bantuan AI (ChatGPT dan Antigravity). Implementasi dan hasil perlu dipahami serta diverifikasi oleh tim sesuai aturan mata kuliah. Hak atas gambar kartu tetap pada pemiliknya. Repository ini tidak memberikan lisensi atas dataset atau materi pihak ketiga.
+Pengembangan menggunakan bantuan AI (ChatGPT dan Antigravity). Hak atas gambar kartu tetap pada pemiliknya. Repository ini tidak memberikan lisensi atas dataset atau materi pihak ketiga.

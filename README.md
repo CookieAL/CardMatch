@@ -8,7 +8,7 @@ CardMatch merupakan proyek pengenalan kartu Pokémon TCG dan Yu-Gi-Oh! TCG berba
 
 ---
 
-## Gambaran Umum Proyek
+## Project Overview
 
 - **Franchise yang didukung:** **Pokémon TCG** (`21.340` referensi katalog) dan **Yu-Gi-Oh! TCG** (`14.147` referensi katalog).
 - **Penanganan data *open-set*:**
@@ -19,7 +19,7 @@ CardMatch merupakan proyek pengenalan kartu Pokémon TCG dan Yu-Gi-Oh! TCG berba
 
 ---
 
-## Arsitektur Sistem
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -37,7 +37,7 @@ flowchart TD
 
 ---
 
-## Algoritma Utama
+## Core Algorithms
 
 ### 1. Group-Weighted Euclidean KNN (`tcg/knn_v2.py`)
 - Masing-masing dari 12 grup fitur dinormalisasi menggunakan L2 ($\|\hat{\mathbf{f}}_g\|_2 = 1$), lalu dikalikan $\sqrt{w_g}$ sesuai bobot hasil decoding kromosom SGA. Grup dengan bobot `0` tidak disertakan dalam indeks sehingga perhitungan jarak Euclidean dapat dilakukan dengan lebih cepat.
@@ -51,7 +51,7 @@ flowchart TD
 
 ---
 
-## Ekstraksi dan Seleksi Fitur (922 → 699 / 287 Dimensi)
+## Feature Extraction and Selection (922 → 699 / 287 Dimensions)
 
 | # | Nama Grup Fitur | Zona Kartu | Jenis Deskriptor | Dimensi | Franchise SGA (`110110011111`) | Identity SGA (`010001100000`) |
 |---:|---|---|---|---:|:---:|:---:|
@@ -73,7 +73,7 @@ Pengurangan jumlah dimensi fitur pada tahap identifikasi dari `922` menjadi `287
 
 ---
 
-## Kode Sumber dan Paket Runtime
+## Source Code and Runtime Package
 
 Proyek ini terdiri dari empat komponen dengan kebutuhan file dan tujuan penggunaan yang berbeda.
 
@@ -86,7 +86,7 @@ Proyek ini terdiri dari empat komponen dengan kebutuhan file dan tujuan pengguna
 
 ---
 
-## Struktur Repositori
+## Repository Structure
 
 ```text
 CardMatch/
@@ -117,7 +117,7 @@ CardMatch/
 
 ---
 
-## Kebutuhan Runtime
+## Runtime Requirements
 
 - **Platform utama:** Google Colab (disarankan **GPU T4**, tetapi **CPU** tetap didukung dengan paritas numerik terhadap SciPy `cdist`).
 - **Python dan paket utama:** Python `>=3.10` (terverifikasi pada `3.13.18`), `numpy>=2.0`, `scipy>=1.13`, `scikit-learn>=1.5`, `scikit-image>=0.24`, `opencv-python-headless==4.14.0.*`, `Pillow>=10.4`, `torch>=2.4`, `matplotlib>=3.9`, `pandas>=2.2`.
@@ -126,11 +126,11 @@ CardMatch/
 
 ---
 
-## Cara Menjalankan di Google Colab (Pengguna Eksternal)
+## Getting Started with Google Colab
 
 Panduan rinci berbahasa Indonesia tersedia pada [docs/USER_GUIDE_ID.md](docs/USER_GUIDE_ID.md).
 
-### Metode Utama: Shortcut Google Drive
+### Recommended Setup: Google Drive Shortcut
 
 1. **Buka folder paket runtime `CardMatch_v2_2_Runtime` (~549 MiB)** di Google Drive *(hak akses Viewer / read-only)*:  
    `https://drive.google.com/drive/folders/1ySWRVhrnq0CcCbt9RM3KyAvWjZySIwBS?usp=sharing`
@@ -142,7 +142,7 @@ Panduan rinci berbahasa Indonesia tersedia pada [docs/USER_GUIDE_ID.md](docs/USE
 6. Untuk langsung mengenali foto kartu Anda, jalankan **Bagian 10 (`tcg-21`)** (`RUN_INTERACTIVE_UPLOAD = True`), klik **Choose Files**, lalu unggah foto `.jpg`, `.png`, atau `.webp`.
    - Untuk melihat seluruh tabel, grafik, dan *recorded SGA trace* sebelum demo, Anda juga dapat menjalankan **Runtime -> Run all** dengan aman (Bagian 9 otomatis *read-only*, `RUN_FORMAL_EVALUATION = False`).
 
-### Metode Alternatif
+### Alternative Setup
 
 - **Fallback A (Salinan Google Drive Pribadi):** jika akun Google Workspace membatasi *shortcut* folder bersama, salin/unggah folder `CardMatch_v2_2_Runtime` ke `My Drive` Anda (~549 MiB) lalu jalankan `tcg-03` (atau atur `WORKSPACE_DIR = "/content/drive/MyDrive/..."`).
 - **Fallback B (File ZIP Tanpa Google Drive):** atur `USE_GOOGLE_DRIVE = False` dan isi `RUNTIME_ARCHIVE_URL` pada sel `tcg-03` (atau unggah `CardMatch_v2_2_Runtime.zip` ke `/content/`) agar notebook mengekstrak paket runtime langsung ke `/content/tcg-runtime`.
@@ -150,7 +150,7 @@ Panduan rinci berbahasa Indonesia tersedia pada [docs/USER_GUIDE_ID.md](docs/USE
 
 ---
 
-## Output dan Interpretasi Hasil Pengenalan
+## Recognition Output and Interpretation
 
 Demo interaktif pada Bagian 10 (`tcg-21`) menampilkan empat panel sekaligus: **(1)** foto asli beserta kotak kandidat lokalisasi, **(2)** citra kanonik `160 × 224` beserta hasil pemeriksaan *blur* dan *glare*, **(3)** hasil `KNN-Only (922d)`, dan **(4)** hasil `SGA-KNN (699d / 287d)`, disertai daftar *Top-5* kandidat katalog dan *thumbnail* referensi:
 
@@ -166,11 +166,11 @@ Demo interaktif pada Bagian 10 (`tcg-21`) menampilkan empat panel sekaligus: **(
 
 ---
 
-## Hasil Eksperimen CardMatch v2.2
+## Experimental Results (CardMatch v2.2)
 
 Seluruh hasil berikut menggunakan konfigurasi tetap `locked_config_v2_2_sga.json` (SHA-256 `5c0b99c2...`). **Evaluasi validasi (`val_s01`), uji akhir fisik independen (`test_s02`), dan *historical benchmark* dilaporkan secara terpisah.**
 
-### 1. Evaluasi Foto Kartu Fisik pada Data Validasi dan Data Uji Independen (AT-13)
+### 1. Physical Card Photo Evaluation: Validation and Independent Test (AT-13)
 
 | Skenario Pengujian Foto Fisik | `val_s01` (`n=20`) KNN-Only | `val_s01` (`n=20`) SGA-KNN | `test_s02` (`n=20`) KNN-Only | `test_s02` (`n=20`) SGA-KNN |
 |---|---:|---:|---:|---:|
@@ -188,7 +188,7 @@ Seluruh hasil berikut menggunakan konfigurasi tetap `locked_config_v2_2_sga.json
 
 ![Diagnostik Uji Akhir Independen test_s02](artifacts/v2_2_sga/user_photos/figures/at13_test_s02_diagnostics.png)
 
-### 2. Perbandingan *Historical Benchmark* dan Random Search (Bukan *Untouched Final Test*)
+### 2. Historical Benchmark and Random Search Comparison (Not an Untouched Final Test)
 
 Pada partisi *benchmark* historis v2/v2.1 (evaluasi regresi dengan kondisi setara), SGA 12-bit (`699d / 287d`) dibandingkan terhadap `KNN-Only (922d)`, `SGA 48-bit (731d / 775d)`, serta kontrol acak setara (`Random Control 12-bit` & `48-bit`):
 - SGA 12-bit menghasilkan reduksi dimensi identitas terbesar (`287d`, `-68,9%`), *Clean Franchise Macro-F1* (`0,9962`), *Mild/Rot90 Top-1* (`98,3%` / `95,0%`), dan penolakan *MTG DMU* (`100,0%`, `0%` FAR).
@@ -198,7 +198,7 @@ Pada partisi *benchmark* historis v2/v2.1 (evaluasi regresi dengan kondisi setar
 
 ---
 
-## Batasan Sistem
+## System Limitations
 
 1. **Cakupan bahasa katalog:** `99,997%` katalog referensi berbahasa Inggris (`0` karakter CJK). Kartu fisik berbahasa Indonesia atau Jepang hanya dinilai pada *Level 2* (padanan ilustrasi / *passcode*), sedangkan *Level 3* (*exact printing*) berstatus `N/A`.
 2. **Ukuran sampel fisik terbatas:** `val_s01` dan `test_s02` masing-masing terdiri dari `20` sampel. Seluruh 5 kartu Pokémon di `test_s02` adalah kartu non-foil tipe Air tanpa *reprint*, dan tidak ada sampel Pokémon belum terdaftar pada `test_s02`.
@@ -208,9 +208,9 @@ Pada partisi *benchmark* historis v2/v2.1 (evaluasi regresi dengan kondisi setar
 
 ---
 
-## Reproduksi Eksperimen dan Pengujian
+## Reproducibility and Testing
 
-### 1. Pengujian Unit Test secara Lokal (CPU, Tanpa Dataset)
+### 1. Local Unit Testing (CPU, No Dataset Required)
 
 ```bash
 python -m venv .venv
@@ -219,7 +219,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q tests/
 ```
 
-### 2. Reproduksi Penuh dari Dataset Kaggle Mentah
+### 2. Full Reproduction from Raw Kaggle Datasets
 
 Jika Anda ingin membangun ulang katalog, *cache* fitur `922d`, atau menjalankan ulang eksperimen dari nol:
 1. Dataset sumber:
@@ -230,7 +230,7 @@ Jika Anda ingin membangun ulang katalog, *cache* fitur `922d`, atau menjalankan 
 
 ---
 
-## Dokumentasi Proyek
+## Documentation
 
 - [Panduan Penggunaan Singkat (Bahasa Indonesia)](docs/USER_GUIDE_ID.md)
 - [Audit Dataset dan Katalog](docs/02_dataset_audit.md)
@@ -245,7 +245,7 @@ Jika Anda ingin membangun ulang katalog, *cache* fitur `922d`, atau menjalankan 
 
 ---
 
-## Atribusi dan Lisensi
+## Attribution and Licensing
 
 - **Dataset pihak ketiga:** katalog dibangun dari dataset komunitas Kaggle (`ellimaaac/pokemon-tcg-all-image-cards` v9 dan `faresbbch/all-yu-gi-oh-cards` v2, diberi label `CC0: Public Domain` oleh pengunggah Kaggle) serta citra uji *Magic: The Gathering* dari Scryfall API.
 - **Hak kekayaan intelektual:** seluruh ilustrasi kartu, nama karakter, dan merek dagang Pokémon, Yu-Gi-Oh!, Magic: The Gathering, Digimon, dan lainnya tetap merupakan hak milik pemegang hak masing-masing (The Pokémon Company / Nintendo / Creatures / GAME FREAK; Konami Digital Entertainment / Studio Dice / Shueisha / TV Tokyo; Wizards of the Coast; dan lainnya). Repositori ini tidak mendistribusikan file gambar dataset mentah maupun memberikan lisensi atas materi pihak ketiga. Paket runtime berisi *thumbnail* referensi (`thumbnails.zip`) ditujukan untuk evaluasi dan demonstrasi non-komersial. Label lisensi dataset dari pengunggah tidak serta-merta memberikan izin redistribusi ilustrasi kartu yang dimiliki pihak ketiga.

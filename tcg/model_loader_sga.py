@@ -1,4 +1,4 @@
-"""Pemuat Locked Configuration CardMatch v2.2 (Classroom-Aligned SGA).
+"""Pemuat Locked Configuration CardMatch v2.2 (Simple Genetic Algorithm).
 
 Modul ini memuat pipeline terkunci utama dari `artifacts/v2_2_sga/locked_config_v2_2_sga.json`
 sambil memverifikasi fingerprint snapshot katalog, fingerprint cache fitur v2 (922 dimensi),

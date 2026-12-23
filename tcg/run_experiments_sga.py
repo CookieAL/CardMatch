@@ -1,21 +1,21 @@
-"""Orkestrator Eksperimen Classroom-Aligned Simple Genetic Algorithm (CardMatch v2.2).
+"""Orkestrator Eksperimen Simple Genetic Algorithm (CardMatch v2.2).
 
-Menjaga seluruh artefak historis v1, v2, dan v2.1 tetap utuh 100%, serta menulis semua
-checkpoint SGA, JSON hasil eksperimen, locked configuration, recorded SGA trace Generasi-1,
+Menjaga seluruh artefak historis v1, v2, dan v2.1 tetap utuh, serta menulis semua
+checkpoint SGA, JSON hasil eksperimen, locked configuration, trace Generasi-1 terekam,
 dan grafik secara terpisah di `HOME_DIR/artifacts/v2_2_sga/`.
 
 Tahapan utama:
 1. Pilot terbatas (`pilot_sga_comparison.json`): membandingkan mode fitness `inverse_error`
-   (Slide 31) vs `direct_nonnegative` (Slide 29) pada Kandidat A (12-bit) & Kandidat B (48-bit).
+   dan `direct_nonnegative` pada Kandidat A (12-bit) serta Kandidat B (48-bit).
 2. Optimasi SGA multi-seed penuh + Matched Binary Random Controls:
    `population=24, P_c=0.85, P_m=0.01, generations=30, seeds=(11, 22, 33)` dengan checkpoint
    atomik per generasi beserta penyimpanan status RNG.
-3. Kalibrasi open-set rejection & pemilihan model murni pada validation set (`locked_config_v2_2_sga.json`).
-4. Benchmark historis v2/v2.1 (dilabeli jujur sebagai `historical_benchmark_evaluation`, bukan
+3. Kalibrasi open-set rejection dan pemilihan model murni pada validation set (`locked_config_v2_2_sga.json`).
+4. Benchmark historis v2/v2.1 (dilabeli sebagai `historical_benchmark_evaluation`, bukan
    untouched final test) pada 5 model v2.2 dalam kondisi setara (`KNN-Only`, `SGA 12-bit`,
    `SGA 48-bit`, `Rnd 12-bit`, `Rnd 48-bit`), ditambah benchmark speedup CPU/GPU dan diagnostik
    terpisah pada 5 foto pengembangan.
-5. Pembuatan grafik dan recorded SGA trace Generasi-1 untuk verifikasi manual.
+5. Pembuatan grafik dan trace Generasi-1 terekam untuk audit reproduksibilitas.
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def _strip_history_for_summary(res: dict[str, Any]) -> dict[str, Any]:
 
 
 def _plot_roulette_wheel_gen1(trace: dict[str, Any], save_path: Path, title_prefix: str) -> None:
-    """Plot actual Generation-1 Roulette Wheel & cumulative number line matching TEL-U Sesi 1 Slides 35 & 37."""
+    """Plot actual Generation-1 Roulette Wheel and cumulative probability bars."""
     pop = trace["generation_1_population"]
     sel = trace["selection"]
     probs = sel["selection_probabilities"]
@@ -107,7 +107,7 @@ def _plot_roulette_wheel_gen1(trace: dict[str, Any], save_path: Path, title_pref
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.4), layout="constrained")
 
-    # Left: Roulette Wheel pie (matching TEL-U Slide 35)
+    # Left: Roulette Wheel pie chart
     colors = plt.cm.tab20(np.linspace(0, 1, len(labels)))
     pie_labels = [f"{lbl} ({p:.3f})" if p >= 0.035 else "" for lbl, p in zip(labels, probs)]
     axes[0].pie(probs, labels=pie_labels, colors=colors, startangle=90, textprops={"fontsize": 7.5})
@@ -117,7 +117,7 @@ def _plot_roulette_wheel_gen1(trace: dict[str, Any], save_path: Path, title_pref
         fontsize=10,
     )
 
-    # Right: Cumulative probability bar & first 8 random spins (matching TEL-U Slide 37-38)
+    # Right: Selection probability bar chart and first 6 random spins
     y_pos = np.arange(len(labels))
     axes[1].barh(y_pos, probs, color=colors, edgecolor="#333", linewidth=0.4)
     axes[1].set_yticks(y_pos)
@@ -184,14 +184,14 @@ def _plot_weights_comparison(
     axes[0].bar(x, fr_a_w, width=w, label=f"v2.2 SGA Cand A 12-bit ({_active_dims_from_weights(fr_a_w)[1]}d)", color="#1a73e8")
     axes[0].bar(x + w, fr_b_w, width=w, label=f"v2.2 SGA Cand B 48-bit ({_active_dims_from_weights(fr_b_w)[1]}d)", color="#0b8043")
     axes[0].set_xticks(x); axes[0].set_xticklabels(GROUP_NAMES, rotation=45, ha="right", fontsize=8)
-    axes[0].set_title("Stage 1 Franchise Weights: Historical v2.1 vs Classroom SGA"); axes[0].set_ylabel("Normalized Weight"); axes[0].legend(fontsize=8)
+    axes[0].set_title("Stage 1 Franchise Weights: Historical v2.1 vs SGA"); axes[0].set_ylabel("Normalized Weight"); axes[0].legend(fontsize=8)
     axes[0].grid(axis="y", alpha=0.3)
 
     axes[1].bar(x - w, v21_id_w, width=w, label=f"v2.1 Advanced GA (hist., {_active_dims_from_weights(v21_id_w)[1]}d)", color="#9aa0a6")
     axes[1].bar(x, id_a_w, width=w, label=f"v2.2 SGA Cand A 12-bit ({_active_dims_from_weights(id_a_w)[1]}d)", color="#1a73e8")
     axes[1].bar(x + w, id_b_w, width=w, label=f"v2.2 SGA Cand B 48-bit ({_active_dims_from_weights(id_b_w)[1]}d)", color="#0b8043")
     axes[1].set_xticks(x); axes[1].set_xticklabels(GROUP_NAMES, rotation=45, ha="right", fontsize=8)
-    axes[1].set_title("Stage 2 Identity Weights: Historical v2.1 vs Classroom SGA"); axes[1].set_ylabel("Normalized Weight"); axes[1].legend(fontsize=8)
+    axes[1].set_title("Stage 2 Identity Weights: Historical v2.1 vs SGA"); axes[1].set_ylabel("Normalized Weight"); axes[1].legend(fontsize=8)
     axes[1].grid(axis="y", alpha=0.3)
 
     save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -200,7 +200,7 @@ def _plot_weights_comparison(
 
 
 def run_sga_suite() -> dict[str, Any]:
-    """Execute complete CardMatch v2.2 Classroom-Aligned SGA experimental & validation pipeline."""
+    """Execute complete CardMatch v2.2 SGA experimental & validation pipeline."""
     V22_DIR.mkdir(parents=True, exist_ok=True)
     CKPT_DIR.mkdir(parents=True, exist_ok=True)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -388,7 +388,7 @@ def run_sga_suite() -> dict[str, Any]:
         pilot_fr = pilot_existing["franchise_pilot"]
 
     # =========================================================================
-    # STAGE 2A: FULL MULTI-SEED CLASSROOM SGA — FRANCHISE (CAND A vs CAND B)
+    # STAGE 2A: FULL MULTI-SEED SGA — FRANCHISE (CAND A vs CAND B)
     # =========================================================================
     # Select fitness_mode strictly from pilot evidence (inverse_error vs direct_nonnegative)
     inv_avg_fr = np.mean([pilot_fr[f"{r}__inverse_error"]["best_primary"] for r in ("binary_selection", "binary_weighting")])
@@ -396,7 +396,7 @@ def run_sga_suite() -> dict[str, Any]:
     chosen_fr_fmode = "inverse_error" if inv_avg_fr >= dir_avg_fr else "direct_nonnegative"
     print(f"  -> Pilot Franchise fitness_mode check: inverse_error={inv_avg_fr:.5f} vs direct={dir_avg_fr:.5f} -> selected={chosen_fr_fmode}", flush=True)
 
-    print("\n=== STAGE 2A: FULL CLASSROOM SGA — FRANCHISE (POP=24, GEN=30, SEEDS 11,22,33) ===", flush=True)
+    print("\n=== STAGE 2A: FULL SGA — FRANCHISE (POP=24, GEN=30, SEEDS 11,22,33) ===", flush=True)
     fr_val_json = V22_DIR / "sga_franchise_validation.json"
     if not fr_val_json.is_file():
         u_fr_m = eval_franchise_sga(UNIFORM_GROUP_WEIGHTS, 5, "distance")
@@ -576,7 +576,7 @@ def run_sga_suite() -> dict[str, Any]:
             "selected_franchise_fitness_mode": chosen_fr_fmode,
             "selected_identity_fitness_mode": chosen_id_fmode,
             "rationale": (
-                "Compared TEL-U Sesi 1 Slide 31 inverse-error minimization fitness 1/((1-M)+lambda*frac+eps) "
+                "Compared inverse-error minimization fitness 1/((1-M)+lambda*frac+eps) "
                 "against direct nonnegative fitness max(0, M-lambda*frac) in bounded pilot (pop=16, gen=10)."
             ),
         })
@@ -588,9 +588,9 @@ def run_sga_suite() -> dict[str, Any]:
     print(f"  -> Pilot Identity selected fitness_mode={chosen_id_fmode}", flush=True)
 
     # =========================================================================
-    # STAGE 2B: FULL MULTI-SEED CLASSROOM SGA — IDENTITY (CAND A vs CAND B)
+    # STAGE 2B: FULL MULTI-SEED SGA — IDENTITY (CAND A vs CAND B)
     # =========================================================================
-    print("\n=== STAGE 2B: FULL CLASSROOM SGA — IDENTITY (POP=24, GEN=30, SEEDS 11,22,33) ===", flush=True)
+    print("\n=== STAGE 2B: FULL SGA — IDENTITY (POP=24, GEN=30, SEEDS 11,22,33) ===", flush=True)
     id_val_json = V22_DIR / "sga_identity_validation.json"
     if not id_val_json.is_file():
         u_id_m = eval_identity_sga(UNIFORM_GROUP_WEIGHTS, 1, "distance")
@@ -753,7 +753,7 @@ def run_sga_suite() -> dict[str, Any]:
             flush=True,
         )
 
-    # Validation-driven selection strictly between classroom SGA candidates (Candidate A 12-bit vs Candidate B 48-bit)
+    # Validation-driven selection strictly between SGA candidates (Candidate A 12-bit vs Candidate B 48-bit)
     # Uses VALIDATION EVIDENCE ONLY (zero benchmark/test or 5-dev-photo leakage).
     fr_val_score_a = (f_cfg_a.calibration_metrics["balanced_open_set_acc"], fr_win_a["primary_metric"], -fr_win_a["active_dims"])
     fr_val_score_b = (f_cfg_b.calibration_metrics["balanced_open_set_acc"], fr_win_b["primary_metric"], -fr_win_b["active_dims"])
@@ -806,7 +806,7 @@ def run_sga_suite() -> dict[str, Any]:
     primary_variant_name = (
         f"unified_{best_fr_cand}" if best_fr_cand == best_id_cand else f"fr_{best_fr_cand}__id_{best_id_cand}"
     )
-    print(f"  -> Validation-Selected Primary Classroom SGA: {primary_variant_name} (Fr={best_fr_cand}, ID={best_id_cand})", flush=True)
+    print(f"  -> Validation-Selected Primary SGA: {primary_variant_name} (Fr={best_fr_cand}, ID={best_id_cand})", flush=True)
 
     partition_provenance_audit = {
         "schema": "cardmatch_partition_provenance_audit_v1",
@@ -939,7 +939,7 @@ def run_sga_suite() -> dict[str, Any]:
     locked_v22 = {
         "schema": SGA_LOCKED_SCHEMA,
         "version": "2.2.0",
-        "academic_methodology": "TEL-U Classroom Simple Genetic Algorithm (Binary Chromosome, Roulette Wheel, 1-Point Crossover, Per-Bit Mutation, Generational Replacement, Best-Ever Tracking)",
+        "academic_methodology": "Simple Genetic Algorithm (Binary Chromosome, Roulette Wheel, 1-Point Crossover, Per-Bit Mutation, Generational Replacement, Best-Ever Tracking)",
         "primary_sga_variant": primary_variant_name,
         "catalog_fingerprint": cat_fp,
         "v2_feature_fingerprint": feat_fp,

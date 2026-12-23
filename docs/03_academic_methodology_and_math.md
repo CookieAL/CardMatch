@@ -1,19 +1,14 @@
-# CardMatch — Metodologi Akademik, Landasan Matematis, Contoh Perhitungan, dan Referensi Terverifikasi
+# CardMatch — Metodologi Algoritma, Landasan Matematis, Contoh Perhitungan, dan Referensi
 
-**Identitas Proyek:**
-- **Judul Terdaftar:** Identifikasi Kartu Pokémon dan Yu-Gi-Oh! dari Foto Menggunakan KNN dengan Optimasi Algoritma Genetika
-- **Nama Sistem:** CardMatch (Rilis Utama: **CardMatch v2.2 — Classroom-Aligned SGA**)
-- **Topik Terdaftar:** A. Pembelajaran Mesin untuk Pengenalan Pola
-- **Anggota Kelompok:** Muhamad Ramadhan Al Bukhori (`[NIM tidak dipublikasikan]`), Nabiel Faikhar Ahsan (`[NIM tidak dipublikasikan]`)
-- **Mata Kuliah:** Kecerdasan Buatan (`ACK3BAA3` pada LMS aktif; catatan verifikasi administratif: slide pengantar mencantumkan `ACK3BAB3`), Kelas `BS1TK-48-REG-07`, 3 SKS
-- **Dosen Pengampu:** Dr. Budhi Irawan, S.Si., M.T.
-- **Program Studi:** S1 Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom (Tahun Akademik 2026/2027)
+**Ringkasan Sistem:**
+- **Nama Sistem:** CardMatch (Rilis Utama: **CardMatch v2.2**)
+- **Ruang Lingkup:** Identifikasi kartu Pokémon TCG dan Yu-Gi-Oh! TCG dari citra digital maupun foto kamera menggunakan KNN dengan optimasi Simple Genetic Algorithm (SGA)
 
 ---
 
 ## 1. Perumusan Masalah dan Arsitektur Dua Tahap
 
-CardMatch dirancang untuk mengenali kartu **Pokémon TCG** dan **Yu-Gi-Oh! TCG** dari gambar scan digital maupun foto kamera fisik. Dua algoritma utama yang menjadi inti sistem adalah **K-Nearest Neighbors (KNN)** untuk klasifikasi serta pencarian identitas kartu, dan **Simple Genetic Algorithm (SGA)** biner yang diselaraskan langsung dengan materi kuliah Universitas Telkom (`project/tcg/sga.py`) untuk memilih kombinasi *feature group*.
+CardMatch dirancang untuk mengenali kartu Pokémon TCG dan Yu-Gi-Oh! TCG dari gambar scan digital maupun foto kamera fisik. Dua algoritma utama yang menjadi inti sistem adalah K-Nearest Neighbors (KNN) untuk klasifikasi serta pencarian identitas kartu, dan Simple Genetic Algorithm (SGA) biner (`project/tcg/sga.py`) untuk memilih kombinasi *feature group*.
 
 Proses pengolahan gambar dengan OpenCV (`preprocess_v2_1.py`) dan ekstraksi 12 *feature group* visual klasik (`features_v2.py`, total 922 dimensi, `illumination_mode = "none"`) berperan sebagai tahap pendukung sebelum data masuk ke KNN. Tidak ada CNN, neural network, transformer, OCR, maupun SIFT/ORB di dalam *pipeline* utama.
 
@@ -85,7 +80,7 @@ $$d_g^2(q, r) = \left\|\hat{\mathbf{f}}_g(q) - \hat{\mathbf{f}}_g(r)\right\|_2^2
 
 ### 2.4 Dari KNN Konvensional ke Group-Weighted KNN di CardMatch
 
-Agar mudah dipelajari saat presentasi kuliah, pahami dulu alur **KNN konvensional** sebelum melihat ekstensi CardMatch.
+Bagian ini memulai dari alur **KNN konvensional** sebelum menjelaskan ekstensi yang diterapkan pada CardMatch.
 
 #### A. Alur KNN Konvensional [Cover & Hart, 1967]
 1. **Representasi Feature Vector:** Setiap gambar diubah menjadi vektor angka $\mathbf{x} = (x_1, x_2, \dots, x_D) \in \mathbb{R}^D$.
@@ -142,62 +137,60 @@ Untuk menangani hal itu, CardMatch v2.2 menerapkan tiga gerbang *rejection* yang
    - Jika $\tau_{\text{ratio,conf}} < \rho \le \tau_{\text{ratio,ambig}}$: laporkan `ambiguous_identity` dan tampilkan kandidat *Top-K* (sering muncul pada kartu *reprint* berilustrasi identik).
    - Selain itu ($\rho > \tau_{\text{ratio,ambig}}$): laporkan `unknown_identity` karena tetangga terlalu padat/tidak bisa dibedakan.
 
-### 2.6 Metodologi Optimasi Utama — Simple Genetic Algorithm (SGA) Sesuai Kuliah TEL-U
+### 2.6 Metodologi Optimasi Utama — Simple Genetic Algorithm (SGA)
 
-Mengapa *feature selection* dibutuhkan? Eksperimen Pilot 2D membuktikan bahwa 12 *feature group* punya peran yang saling bertolak belakang antara Tahap 1 dan Tahap 2:
+Mengapa *feature selection* dibutuhkan? Eksperimen Pilot 2D menunjukkan bahwa 12 *feature group* punya peran yang saling bertolak belakang antara Tahap 1 dan Tahap 2:
 - Untuk **Franchise Classification**, ciri bingkai dan tata letak kotak teks (`border_color_lab`, `text_hog`, `header_color_lab`) sangat kuat, sedangkan beberapa fitur ilustrasi bisa menambah *noise* saat kartu belum pernah terlihat sebelumnya.
-- Untuk **Identity Retrieval**, warna bingkai justru tidak membedakan kartu dalam *franchise* yang sama (misalnya sesama kartu Pokémon berbingkai kuning), sementara struktur judul dan pola ilustrasi (`header_hog`, `artwork_dct_lum`, `artwork_spatial_ab`) jauh lebih menentukan. Selain itu, membuang grup yang tidak perlu langsung memangkas jumlah dimensi dan mempercepat pencarian KNN.
+- Untuk **Identity Retrieval**, warna bingkai tidak membedakan kartu dalam *franchise* yang sama (misalnya sesama kartu Pokémon berbingkai kuning), sementara struktur judul dan pola ilustrasi (`header_hog`, `artwork_dct_lum`, `artwork_spatial_ab`) jauh lebih menentukan. Selain itu, membuang grup yang tidak perlu langsung memangkas jumlah dimensi dan mempercepat pencarian KNN.
 
-Sesuai materi kuliah Kecerdasan Buatan Universitas Telkom (`references/12_Optimasi_AG_part1_2025-TELU.pdf`, `13_Optimasi_AG_case 1_2025-TELU.pdf`, `13_Optimasi_AG_case 2_2025-TELU.pdf`, `14_Optimasi_part3_2025-TELU.pdf`; [Mitchell, 1999; Suyanto, 2008]), **CardMatch v2.2** mengimplementasikan **Simple Genetic Algorithm (SGA)** murni di `project/tcg/sga.py`:
+Mengacu pada formulasi klasik Simple Genetic Algorithm biner [Mitchell, 1999, Suyanto, 2008], **CardMatch v2.2** mengimplementasikan SGA di `project/tcg/sga.py`:
 
 1. **Representasi Kromosom Biner (Dua Kandidat yang Diuji pada Validasi):**
-   - **Kandidat A — Seleksi Biner 12-Bit (*terpilih sebagai model utama `unified_candA_12bit`*):** Analogi langsung dari *Studi Kasus 2* (Knapsack biner `'0'/'1'`). Setiap bit $b_g \in \{0, 1\}$ menentukan apakah *feature group* ke-$g$ aktif (`1`) atau dimatikan (`0`). Bobot KNN hasil dekode dibagi rata ke seluruh grup yang aktif:
+   - **Kandidat A — Seleksi Biner 12-Bit (*terpilih sebagai model utama `unified_candA_12bit`*):** Setiap bit $b_g \in \{0, 1\}$ menentukan apakah *feature group* ke-$g$ aktif (`1`) atau dimatikan (`0`). Bobot KNN hasil dekode dibagi rata ke seluruh grup yang aktif:
      $$\mathbf{b} = (b_1, b_2, \dots, b_{12}) \in \{0, 1\}^{12}, \qquad w_g = \begin{cases} \dfrac{b_g}{\sum_{j=1}^{12} b_j}, & \text{jika } \sum_{j=1}^{12} b_j > 0 \\ \text{tidak valid (fitness } 0\text{)}, & \text{jika } \sum_{j=1}^{12} b_j = 0 \end{cases}$$
-   - **Kandidat B — Pembobotan Biner 48-Bit (`12 × 4` bit):** Analogi langsung dari *Studi Kasus 1* (bilangan bulat 4-bit pada rentang $[0, 15]$). Dua belas segmen 4-bit $\mathbf{s}_g = (b_{4g-3}, b_{4g-2}, b_{4g-1}, b_{4g}) \in \{0, 1\}^4$ didekode menjadi bilangan bulat $q_g = 8b_{4g-3} + 4b_{4g-2} + 2b_{4g-1} + b_{4g} \in \{0, \dots, 15\}$, lalu dinormalisasi:
+   - **Kandidat B — Pembobotan Biner 48-Bit (`12 × 4` bit):** Dua belas segmen 4-bit $\mathbf{s}_g = (b_{4g-3}, b_{4g-2}, b_{4g-1}, b_{4g}) \in \{0, 1\}^4$ didekode menjadi bilangan bulat $q_g = 8b_{4g-3} + 4b_{4g-2} + 2b_{4g-1} + b_{4g} \in \{0, \dots, 15\}$, lalu dinormalisasi:
      $$w_g = \frac{q_g}{\sum_{j=1}^{12} q_j}, \qquad \sum_{g=1}^{12} w_g = 1 \quad \left(\text{tidak valid, fitness } 0 \text{ jika } \sum_{j=1}^{12} q_j = 0\right)$$
-     Semua operator genetika tetap bekerja pada string biner 48-bit; $w_g$ hanya nilai fenotipe hasil dekode yang diteruskan ke KNN.
+     Semua operator genetika tetap bekerja pada string biner 48-bit, sedangkan $w_g$ hanya nilai fenotipe hasil dekode yang diteruskan ke KNN.
 
 2. **Inisialisasi Populasi Awal:**
-   Sebanyak $N = 24$ kromosom biner dibangkitkan secara acak seragam dari $\{0, 1\}^L$ menggunakan `random seed` tetap `(11, 22, 33)` agar hasil 100% dapat direproduksi.
+   Sebanyak $N = 24$ kromosom biner dibangkitkan secara acak seragam dari $\{0, 1\}^L$ menggunakan `random seed` tetap `(11, 22, 33)` untuk reproduksibilitas.
 
-3. **Fungsi Fitness Non-Negatif (TEL-U Sesi 1 Slide 27–32):**
+3. **Fungsi Fitness Non-Negatif:**
    Setiap kromosom dievaluasi murni pada *validation set* berdasarkan metrik performa $M_{\text{val}} \in [0, 1]$ dan penalti proporsi dimensi aktif $\lambda \cdot \text{frac\_dims}(\mathbf{c})$ ($\lambda = 0{,}01$, $\text{frac\_dims} = D_{\text{aktif}} / 922$):
-   - **Mode `inverse_error` (Tahap 1 Franchise, mengikuti Sesi 1 Slide 31):**
-     Meminimalkan galat validasi ditambah biaya dimensi $h(\mathbf{c}) = \max\big(0,\, (1 - M_{\text{val}}(\mathbf{c})) + \lambda \cdot \text{frac\_dims}(\mathbf{c})\big)$ lalu mengubahnya menjadi nilai *fitness* positif melalui rumus invers:
+   - **Mode `inverse_error` (Tahap 1 Franchise):**
+     Meminimalkan galat validasi ditambah biaya dimensi $h(\mathbf{c}) = \max\big(0,\, (1 - M_{\text{val}}(\mathbf{c})) + \lambda \cdot \text{frac\_dims}(\mathbf{c})\big)$ lalu mengubahnya menjadi nilai *fitness* positif melalui transformasi invers:
      $$f(\mathbf{c}) = \begin{cases} \dfrac{1}{h(\mathbf{c}) + \varepsilon}, & \text{jika } \mathbf{c} \text{ valid } (\sum q_j > 0) \\ 0, & \text{jika } \mathbf{c} \text{ bernilai nol semua (tidak valid)} \end{cases}$$
      dengan $\varepsilon = 0{,}05$ dan $M_{\text{val}} = 0{,}40 \cdot \text{MacroF1}_{\text{unseen}} + 0{,}60 \cdot \text{AUROC}_{\text{2D-openset}}$.
-   - **Mode `direct_nonnegative` (Tahap 2 Identity, mengikuti Sesi 1 Slide 29):**
+   - **Mode `direct_nonnegative` (Tahap 2 Identity):**
      $$f(\mathbf{c}) = \begin{cases} \max\big(0,\; M_{\text{val}}(\mathbf{c}) - \lambda \cdot \text{frac\_dims}(\mathbf{c})\big), & \text{jika } \mathbf{c} \text{ valid} \\ 0, & \text{jika } \mathbf{c} \text{ nol semua} \end{cases}$$
      dengan $M_{\text{val}} = 0{,}55 \cdot (0{,}6\,\text{Top1}_{\text{mod}} + 0{,}4\,\text{MRR}_{\text{mod}}) + 0{,}45 \cdot (0{,}6\,\text{Top1}_{\text{hard}} + 0{,}4\,\text{MRR}_{\text{hard}})$.
 
-4. **Operator SGA Murni (Tanpa Operator GA Lanjutan):**
-   - **Roulette Wheel Selection (Slide 33–38):** Probabilitas terpilih tiap kromosom adalah $P_i = f_i / \sum_{j=1}^{N} f_j$ dan probabilitas kumulatifnya $C_i = \sum_{j=1}^{i} P_j$. Lakukan Roulette Wheel Selection sebanyak $N = 24$ kali dengan bilangan acak $r_t \sim U[0, 1)$, lalu pasangkan hasilnya secara berurutan menjadi $N/2 = 12$ pasang *parent*. Kromosom tidak valid ($f_i = 0$) memiliki interval roulette kosong sehingga tidak pernah terpilih. Jika secara ekstrem $\sum f_j = 0$, sistem memakai *fallback* seragam agar tidak terjadi pembagian dengan nol.
-   - **One-Point Crossover (Slide 39–40):** Untuk tiap pasangan *parent*, bangkitkan bilangan acak $R \sim U[0, 1)$. Jika $R < P_c = 0{,}85$, pilih *crossover point* $t \in \{1, \dots, L-1\}$ secara acak dari kiri, lalu tukar bagian bit setelah titik tersebut dari kedua *parent* untuk menghasilkan dua *offspring*. Jika $R \ge P_c$, kedua *parent* disalin utuh menjadi *offspring* tanpa pertukaran bit.
-   - **Per-Bit Binary Flip Mutation — Skema 1 (Slide 41–43):** Pada setiap posisi bit $1 \dots L$ di setiap *offspring*, bangkitkan $r \sim U[0, 1)$. Jika $r < P_m = 0{,}01$, bit dibalik dari `'0'` ke `'1'` atau sebaliknya. Nilai $P_m = 0{,}01$ berada tepat di dalam rentang anjuran slide kuliah $[1/(N \cdot L), 1/L]$ baik untuk $L = 12$ maupun $L = 48$.
-   - **Generational Replacement & Best-Ever Tracking Terpisah (Studi Kasus 1 Slide 11 & Sesi 1 Slide 45):** Seluruh $N = 24$ *offspring* menggantikan populasi generasi sebelumnya tanpa elitisme. Kromosom terbaik sepanjang evolusi (*best-ever chromosome*) disimpan di variabel terpisah dan hanya diperbarui bila muncul individu baru dengan *fitness* lebih tinggi.
+4. **Operator Genetika yang Digunakan (Tanpa Operator GA Lanjutan):**
+   - **Roulette Wheel Selection:** Probabilitas terpilih tiap kromosom adalah $P_i = f_i / \sum_{j=1}^{N} f_j$ dan probabilitas kumulatifnya $C_i = \sum_{j=1}^{i} P_j$. Seleksi dilakukan sebanyak $N = 24$ kali dengan bilangan acak $r_t \sim U[0, 1)$, lalu hasilnya dipasangkan secara berurutan menjadi $N/2 = 12$ pasang *parent*. Kromosom tidak valid ($f_i = 0$) memiliki interval roulette kosong sehingga tidak pernah terpilih. Jika $\sum f_j = 0$, sistem memakai *fallback* seragam agar tidak terjadi pembagian dengan nol.
+   - **One-Point Crossover:** Untuk tiap pasangan *parent*, bangkitkan bilangan acak $R \sim U[0, 1)$. Jika $R < P_c = 0{,}85$, pilih *crossover point* $t \in \{1, \dots, L-1\}$ secara acak dari kiri, lalu tukar bagian bit setelah titik tersebut dari kedua *parent* untuk menghasilkan dua *offspring*. Jika $R \ge P_c$, kedua *parent* disalin utuh menjadi *offspring*.
+   - **Per-Bit Binary Flip Mutation:** Pada setiap posisi bit $1 \dots L$ di setiap *offspring*, bangkitkan $r \sim U[0, 1)$. Jika $r < P_m = 0{,}01$, bit dibalik dari `'0'` ke `'1'` atau sebaliknya. Nilai $P_m = 0{,}01$ berada di dalam rentang umum $[1/(N \cdot L), 1/L]$ baik untuk $L = 12$ maupun $L = 48$.
+   - **Generational Replacement & Best-Ever Tracking Terpisah:** Seluruh $N = 24$ *offspring* menggantikan populasi generasi sebelumnya tanpa elitisme. Kromosom terbaik sepanjang evolusi (*best-ever chromosome*) disimpan di variabel terpisah dan hanya diperbarui bila muncul individu baru dengan *fitness* lebih tinggi.
    - **Kriteria Penghentian (*Termination*):** Evolusi berhenti ketika mencapai target *fitness* (jika ditetapkan) atau mencapai batas maksimum $G_{\max} = 30$ generasi per seed.
    - **Pembanding Adil (*Fair Controls*):** Performa SGA dibandingkan terhadap Uniform KNN (922d), ablasi satu grup, serta **Matched Binary Random Search Control** di ruang biner 12-bit dan 48-bit dengan anggaran evaluasi unik dan seed yang sama.
 
-#### Audit Kepatuhan Kode `tcg/sga.py` terhadap Slide Kuliah Universitas Telkom
+#### Ringkasan Spesifikasi Komponen `tcg/sga.py` dibanding Arsip Historis `tcg/ga_v2.py`
 
-Seluruh halaman (diagram, rumus, tabel, dan contoh soal) dari 4 PDF kuliah di `references/` diperiksa langsung untuk memastikan implementasi `tcg/sga.py` cocok dengan materi perkuliahan:
+| Komponen Algoritma | Implementasi Utama (`tcg/sga.py`, CardMatch v2.2) | Arsip Historis (`tcg/ga_v2.py`, v2 / v2.1) |
+|---|---|---|
+| **Representasi Kromosom** | Kandidat A = 12-bit seleksi biner (`binary_selection`), Kandidat B = 48-bit (`12 × 4`-bit) pembobotan (`binary_weighting`, `decode_chromosome()`). Bobot numerik hanya fenotipe hasil dekode. | Vektor real *simplex* kontinu ditambah `k, voting` diskrit |
+| **Inisialisasi Populasi** | `init_binary_population()` membangkitkan `population = 24` string biner acak seragam tanpa *seeding* manual. | Memakai *prior* manual + Dirichlet |
+| **Fungsi Fitness & Kendala** | `compute_sga_fitness()` menyediakan `inverse_error` dan `direct_nonnegative`, dengan `fitness = 0.0` untuk kromosom *all-zero*. | Penalti linear kontinu (bisa bernilai negatif) |
+| **Seleksi Induk** | `roulette_wheel_select()` menghitung $P_i = f_i / \sum f$, menarik $N$ kali di $[0, 1)$, memasangkan berurutan, mengecualikan `f_i = 0`, dengan *fallback* aman jika $\sum f = 0$. | *Tournament selection* ($k=3$) |
+| **Probabilitas Kumulatif $C_i$** | Menyimpan `cumulative_probabilities` $C_i$ dan `wheel_intervals` $[C_{i-1}, C_i]$ (`None` saat $f_i = 0$) untuk audit langkah demi langkah. | Tidak disimpan |
+| **Crossover** | `one_point_crossover()` memeriksa $R < P_c$ (`0.85`), memilih *crossover point* acak $t \in \{1, \dots, L-1\}$, lalu menukar bagian bit setelah titik tersebut. Jika tidak, kedua *parent* disalin utuh. | BLX-$\alpha$ kontinu |
+| **Mutasi** | `per_bit_mutation()` memeriksa tiap bit terhadap $P_m = 0{,}01$ lalu membalik `'0' <-> '1'`. | Gaussian + *sparse zero-toggle* |
+| **Penggantian Populasi** | `_breed_sga_generation()` mengganti semua $N$ slot populasi dengan $N$ *offspring* baru tanpa elitisme. | Elitisme 2 individu |
+| **Pelacakan Best-Ever** | `best_ever_by_seed` dan `best_ever_overall` dilacak terpisah tanpa mengubah populasi aktif. | Digabung dengan elitisme populasi |
+| **Kriteria Berhenti** | Berhenti saat `target_fitness` tercapai atau `generation == max_generations` (`30`), lengkap dengan *checkpoint* atomik per generasi. | Hanya jumlah generasi tetap |
 
-| Komponen SGA | Bukti Referensi Kuliah TEL-U (File & Halaman) | Implementasi Utama (`tcg/sga.py`, CardMatch v2.2) | Arsip Historis (`tcg/ga_v2.py`, v2 / v2.1) |
-|---|---|---|---|
-| **Kromosom Biner** | `12_Optimasi_AG_part1_2025-TELU.pdf` hlm. 24–26 (*"Pada SGA, representasi kromosom selalu menggunakan representasi biner"*); `case 1` hlm. 3, 5 (4-bit `[0,15]`); `case 2` hlm. 4, 6 (1-bit seleksi) | **SESUAI:** Kandidat A = 12-bit seleksi biner (`binary_selection`); Kandidat B = 48-bit (`12 × 4`-bit) pembobotan (`binary_weighting`, `decode_chromosome()`). Bobot numerik hanya fenotipe hasil dekode. | Non-SGA (vektor real simplex + `k, voting` diskrit) |
-| **Inisialisasi Populasi** | `part1` hlm. 13, 15, 22 (`n_pop` tetap, acak biner); `case 1` hlm. 5; `case 2` hlm. 6 | **SESUAI:** `init_binary_population()` membangkitkan `population = 24` string biner acak murni tanpa *seeding* manual. | Memakai *prior* manual + Dirichlet |
-| **Fungsi Fitness & Kendala** | `part1` hlm. 27–32 (maksimasi langsung hlm. 29–30; invers minimasi $f = 1/(h + 0{,}001)$ hlm. 31–32); `case 2` hlm. 5, 7 (pelanggar kendala $\rightarrow$ `fitness = 0`); `part3` hlm. 3, 5 | **SESUAI:** `compute_sga_fitness()` menyediakan `inverse_error` (hlm. 31) dan `direct_nonnegative` (hlm. 29), dengan `fitness = 0.0` untuk kromosom *all-zero*. | Penalti linear kontinu (bisa bernilai negatif) |
-| **Roulette Wheel Selection** | `part1` hlm. 16, 33–36 ($P_i = f_i / \sum f$, putar $N$ kali $\rightarrow N/2$ pasangan); `case 1` hlm. 7–8; `case 2` hlm. 8–9; `part3` hlm. 3, 5 | **SESUAI:** `roulette_wheel_select()` menghitung $P_i$, memutar $N$ kali di $[0, 1)$, memasangkan berurutan, mengecualikan `f_i = 0`, dengan *fallback* aman jika $\sum f = 0$. | Non-SGA (*tournament selection* $k=3$) |
-| **Probabilitas Kumulatif $C_i$** | `part1` hlm. 37–38 (garis bilangan $C_i$ dan area kromosom); `case 1` hlm. 7–8; `case 2` hlm. 8–9 (area kosong saat `f=0`) | **SESUAI:** Menyimpan lengkap `cumulative_probabilities` $C_i$ dan `wheel_intervals` $[C_{i-1}, C_i]$ (`None` saat $f_i = 0$) agar bisa dicek manual. | Tidak ada |
-| **One-Point Crossover** | `part1` hlm. 17, 39–40 ($R < P_c$, 1 *crossover point*); `case 1` hlm. 2, 9 (`P_c = 0.85`); `case 2` hlm. 10; `part3` hlm. 3, 5 | **SESUAI:** `one_point_crossover()` memeriksa $R < P_c$ (`0.85`), memilih *crossover point* acak $t \in \{1, \dots, L-1\}$, lalu menukar bagian bit setelah titik tersebut; jika tidak, kedua *parent* disalin utuh menjadi *offspring*. | Non-SGA (BLX-$\alpha$ kontinu) |
-| **Bit-Flip Mutation** | `part1` hlm. 18, 41–43 (Skema 1: tiap gen $r < P_m$, balik bit, $P_m \in [1/(N\cdot L), 1/L]$); `case 1` hlm. 2, 10 (`P_m = 0.01`); `case 2` hlm. 11 | **SESUAI:** `per_bit_mutation()` memeriksa tiap bit terhadap $P_m = 0{,}01$ (masuk batas anjuran untuk $L=12$ dan $L=48$) lalu membalik `'0' <-> '1'`. | Non-SGA (Gaussian + *sparse zero-toggle*) |
-| **Generational Replacement** | `part1` hlm. 21–23 (*flowchart* penggantian generasi); `case 1` hlm. 10–11; `case 2` hlm. 11–12 | **SESUAI:** `_breed_sga_generation()` mengganti semua $N$ slot populasi dengan $N$ *offspring* baru tanpa menyuntikkan *elite* ke populasi. | Non-SGA (elitisme 2 individu) |
-| **Pelacakan Best-Ever** | `part1` hlm. 45; `case 1` hlm. 6, 10, 11 (*"Selama tidak diperoleh individu baru yang fitnessnya lebih tinggi, best individunya tidak berubah"*); `case 2` hlm. 7, 11, 12 | **SESUAI:** `best_ever_by_seed` dan `best_ever_overall` dilacak terpisah tanpa mengubah populasi aktif. | Digabung dengan elitisme populasi |
-| **Kriteria Berhenti** | `part1` hlm. 21, 45 (target fitness tercapai ATAU batas generasi maksimum); `case 1` hlm. 11; `case 2` hlm. 12 | **SESUAI:** Berhenti saat `target_fitness` tercapai atau `generation == max_generations` (`30`), lengkap dengan *checkpoint* atomik per generasi. | Hanya jumlah generasi tetap |
+### 2.7 Arsip Pembanding Historis — Real-Valued GA (CardMatch v2 & v2.1)
 
-### 2.7 Arsip Pembanding Historis — Advanced Real-Valued GA (CardMatch v2 & v2.1)
-
-Sebelum penyelarasan dengan SGA kuliah, CardMatch v2 dan v2.1 sempat mengeksplorasi GA lanjutan bernilai real (`project/tcg/ga_v2.py`) berdasarkan literatur pembobotan fitur kontinu [Siedlecki & Sklansky, 1989; Kelly & Davis, 1991; Punch et al., 1993; Raymer et al., 2000; Goldberg, 1989]. Versi tersebut menggunakan vektor simplex kontinu $\mathbf{w} \in \Delta^{11}$ dengan *sparsity pruning* ($\tau_{\text{prune}} = 0{,}025$), *3-tournament selection*, BLX-$\alpha$ ($\alpha = 0{,}25$), mutasi Gaussian + *sparse zero-toggle*, serta elitisme $E = 2$. **Modul `tcg/ga_v2.py` tetap disimpan utuh hanya sebagai pembanding historis/suplemen dan bukan metodologi utama CardMatch v2.2.**
+Sebelum beralih ke SGA biner pada v2.2, CardMatch v2 dan v2.1 mengeksplorasi GA bernilai real (`project/tcg/ga_v2.py`) berdasarkan literatur pembobotan fitur kontinu [Siedlecki & Sklansky, 1989, Kelly & Davis, 1991, Punch et al., 1993, Raymer et al., 2000, Goldberg, 1989]. Versi tersebut menggunakan vektor *simplex* kontinu $\mathbf{w} \in \Delta^{11}$ dengan *sparsity pruning* ($\tau_{\text{prune}} = 0{,}025$), *3-tournament selection*, BLX-$\alpha$ ($\alpha = 0{,}25$), mutasi Gaussian + *sparse zero-toggle*, serta elitisme $E = 2$. Modul `tcg/ga_v2.py` dipertahankan utuh sebagai arsip pembanding historis.
 
 ### 2.8 Tata Kelola Partisi dan Kebijakan Anti-Leakage
 
@@ -205,11 +198,11 @@ Untuk menjaga kejujuran evaluasi lintas versi (v2 $\rightarrow$ v2.1 $\rightarro
 - **Validation Splits (`val_unknown` 600 + `val_known` 450 + `MTG M21` 60 + `NonCard val` 80):** Dipakai khusus untuk pencarian SGA v2.2, pemilihan kandidat (`unified_candA_12bit` menang murni pada validasi atas `candB_48bit`), serta kalibrasi *rejection threshold* Tahap 1 dan Tahap 2.
 - **Benchmark Historis v2/v2.1 (`fr_test_idx` 6.220, `test_known_idx` 300/120, `hard_pairs` 100, `test_unknown_idx` 240/120, `MTG DMU` 60, `NonCard test` 80, `degenerate` 6):** Karena partisi ini sudah pernah diamati pada pengembangan v2 dan v2.1 (dan `test_known_idx` sempat dipakai memilih strategi *routing* Tahap 5A pada v2 di `tcg/run_experiments.py:826-851`), penggunaannya ulang pada v2.2 dilabeli jujur sebagai **Benchmark Historis / Evaluasi Regresi**, bukan *untouched final test set*.
 - **Lima Foto Diagnostik Pengembangan (`queries/photos/development_diagnostics/`):** Disimpan khusus untuk analisis akar masalah dan regresi pengembangan, tidak pernah masuk manifest validasi maupun uji akhir.
-- **Validasi Fisik `val_s01` ($n=20$) dan Uji Akhir Independen `test_s02` ($n=20$, AT-13):** Sudah selesai dievaluasi menggunakan *locked configuration* yang sama (`locked_config_v2_2_sga.json`, SHA-256 `5c0b99c2...`) tanpa kalibrasi ulang terhadap `test_s02`, sementara 15 foto provisional `test_s01` yang terdeteksi satu sesi dengan `val_s01` diarsipkan tanpa inferensi. Laporan lengkap tersedia di [`docs/12_cardmatch_v2_2_at13_validation_and_protocol_audit.md`](file:///content/drive/MyDrive/TCG_KNN_GA/docs/12_cardmatch_v2_2_at13_validation_and_protocol_audit.md) dan [`docs/13_cardmatch_v2_2_at13_final_test_report.md`](file:///content/drive/MyDrive/TCG_KNN_GA/docs/13_cardmatch_v2_2_at13_final_test_report.md).
+- **Validasi Fisik `val_s01` ($n=20$) dan Uji Akhir Independen `test_s02` ($n=20$, AT-13):** Sudah selesai dievaluasi menggunakan *locked configuration* yang sama (`locked_config_v2_2_sga.json`, SHA-256 `5c0b99c2...`) tanpa kalibrasi ulang terhadap `test_s02`, sementara 15 foto provisional `test_s01` yang terdeteksi satu sesi dengan `val_s01` diarsipkan tanpa inferensi. Laporan lengkap tersedia di [`docs/12_cardmatch_v2_2_at13_validation_and_protocol_audit.md`](12_cardmatch_v2_2_at13_validation_and_protocol_audit.md) dan [`docs/13_cardmatch_v2_2_at13_final_test_report.md`](13_cardmatch_v2_2_at13_final_test_report.md).
 
 ---
 
-## 3. Contoh Perhitungan Matematis dan Recorded SGA Trace (Untuk Belajar & Presentasi)
+## 3. Contoh Perhitungan Matematis dan Recorded SGA Trace
 
 ### 3.1 Contoh Hitung KNN Berbobot Grup dan Open-Set Rejection (*Contoh Ilustratif*)
 
@@ -228,20 +221,20 @@ Misalkan kita membandingkan **Uniform KNN** pada 4 *feature group* yang sudah di
    $$D_{\text{unif}}(q, r_A) = \sqrt{\frac{0{,}12 + 0{,}08 + 0{,}10 + 0{,}62}{4}} = \sqrt{0{,}2300} = 0{,}480$$
    $$D_{\text{unif}}(q, r_B) = \sqrt{\frac{0{,}24 + 0{,}45 + 0{,}42 + 0{,}10}{4}} = \sqrt{0{,}3025} = 0{,}550$$
    Rasio pesaingnya $\rho_{\text{unif}} = 0{,}480 / 0{,}550 = 0{,}873$. Marginnya sangat tipis karena silau pada bingkai memperbesar jarak kartu yang benar.
-2. **Dengan Classroom SGA 12-bit KNN** ($w_g = 1/3$ pada 3 grup aktif, `border_color_lab` dibuang):
+2. **Dengan SGA 12-bit KNN** ($w_g = 1/3$ pada 3 grup aktif, `border_color_lab` dibuang):
    $$D_{\text{SGA}}(q, r_A) = \sqrt{\frac{0{,}12 + 0{,}08 + 0{,}10}{3}} = \sqrt{0{,}1000} = 0{,}316$$
    $$D_{\text{SGA}}(q, r_B) = \sqrt{\frac{0{,}24 + 0{,}45 + 0{,}42}{3}} = \sqrt{0{,}3700} = 0{,}608$$
    Rasio pesaingnya turun tajam menjadi $\rho_{\text{SGA}} = 0{,}316 / 0{,}608 = 0{,}520 \ll \tau_{\text{ratio,conf}}$. Kartu benar terpisah jauh lebih tegas sekaligus memangkas dimensi aktif.
 
 Untuk skenario **kartu Pokémon yang belum masuk katalog**, Tahap 1 (**Franchise $K = 5$**, *distance-weighted class-balanced voting*, gerbang 2D `hybrid_margin`) memperoleh misalnya $d_{\text{win}} = 0{,}32 \le \tau_{\text{core}}$ dan $\gamma = 0{,}72$ sehingga menerima **Franchise = Pokémon**. Selanjutnya Tahap 2 (**Identity $K = 1$**) melihat $d_1 = 0{,}78 > \tau_{\text{id}}$ sehingga melaporkan **`unknown_identity`** sambil tetap mempertahankan prediksi Pokémon.
 
-### 3.2 Recorded SGA Trace Generasi-1 Classroom SGA 12-Bit (*Data Eksperimen Aktual*)
+### 3.2 Recorded SGA Trace Generasi-1 (12-Bit, *Data Eksperimen Aktual*)
 
-> **Status Verifikasi:** Seluruh string biner, nilai *fitness*, probabilitas $P_i$, kumulatif $C_i$, angka seleksi Roulette Wheel $r$, *crossover point* $t$, dan mutasi bit di bawah ini diambil **apa adanya (verbatim)** dari log eksekusi aktual [`artifacts/v2_2_sga/sga_teaching_traces.json`](file:///content/drive/MyDrive/TCG_KNN_GA/artifacts/v2_2_sga/sga_teaching_traces.json) dan [`sga_recorded_gen1_trace.md`](file:///content/drive/MyDrive/TCG_KNN_GA/artifacts/v2_2_sga/sga_recorded_gen1_trace.md) yang dihasilkan oleh [`project/tcg/sga.py`](file:///content/drive/MyDrive/TCG_KNN_GA/project/tcg/sga.py). Tidak ada angka yang direkayasa.
+> **Status Verifikasi:** Seluruh string biner, nilai *fitness*, probabilitas $P_i$, kumulatif $C_i$, angka seleksi Roulette Wheel $r$, *crossover point* $t$, dan mutasi bit di bawah ini diambil **apa adanya (verbatim)** dari log eksekusi aktual [`artifacts/v2_2_sga/sga_teaching_traces.json`](../artifacts/v2_2_sga/sga_teaching_traces.json) dan [`sga_recorded_gen1_trace.md`](../artifacts/v2_2_sga/sga_recorded_gen1_trace.md) yang dihasilkan oleh [`project/tcg/sga.py`](../project/tcg/sga.py). Tidak ada angka yang direkayasa.
 
 **Konfigurasi Eksekusi (Stage 1 Franchise SGA, Kandidat A 12-bit, `seed = 33`, `k = 5`, `illumination_mode = "none"`):**
-- Ukuran populasi $N = 24$, panjang kromosom $L = 12$, $P_c = 0{,}85$ (*one-point crossover*), $P_m = 0{,}01$ (*per-bit flip mutation*, Skema 1), *generational replacement* tanpa elitisme, dan penyimpanan *best-ever* terpisah.
-- Rumus *fitness* (`inverse_error`, TEL-U Sesi 1 Slide 31):
+- Ukuran populasi $N = 24$, panjang kromosom $L = 12$, $P_c = 0{,}85$ (*one-point crossover*), $P_m = 0{,}01$ (*per-bit flip mutation*), *generational replacement* tanpa elitisme, dan penyimpanan *best-ever* terpisah.
+- Rumus *fitness* (`inverse_error`):
   $$f(\mathbf{c}) = \frac{1}{\max\big(0,\, (1 - M_{\text{val}}(\mathbf{c})) + 0{,}01 \cdot \text{frac\_dims}(\mathbf{c})\big) + 0{,}05}$$
 
 1. **Dekode Populasi Awal, Fitness, dan Tabel Roulette Wheel (Cuplikan 5 dari 24 Kromosom Gen-1; $\sum_{i=1}^{24} f_i = 163{,}470415$):**
@@ -254,20 +247,20 @@ Untuk skenario **kartu Pokémon yang belum masuk katalog**, Tahap 1 (**Franchise
 | `K20` *(Terendah Gen-1)* | `000100001000` | 104 | `0.7621` | `3.4594` | `0.0212` | `0.8214` | `[0.8003, 0.8214]` |
 | `K24` | `111001011101` | 602 | `0.9337` | `8.1426` | `0.0498` | `1.0000` | `[0.9502, 1.0000]` |
 
-   *Cek hitung manual untuk `K16`:* $\text{frac\_dims} = 475 / 922 = 0{,}51518$; $h = (1 - 0{,}936371) + 0{,}01(0{,}51518) = 0{,}068781$; $f = 1 / (0{,}068781 + 0{,}05) = 8{,}4189$; $P_{16} = 8{,}418866 / 163{,}470415 = 0{,}051501$.
+   *Cek hitung untuk `K16`:* $\text{frac\_dims} = 475 / 922 = 0{,}51518$, $h = (1 - 0{,}936371) + 0{,}01(0{,}51518) = 0{,}068781$, $f = 1 / (0{,}068781 + 0{,}05) = 8{,}4189$, $P_{16} = 8{,}418866 / 163{,}470415 = 0{,}051501$.
 
 2. **Roulette Wheel Selection (dilakukan $N = 24$ kali untuk mendapatkan 12 pasang *parent* berurutan):**
-   - Putaran 1: $r = 0{,}510747 \in [0{,}4830, 0{,}5253] \Rightarrow \text{K13}$; Putaran 2: $r = 0{,}355967 \in [0{,}3290, 0{,}3606] \Rightarrow \text{K9}$ $\rightarrow$ **Pasangan 1: `(K13, K9)`**.
-   - Putaran 3: $r = 0{,}254659 \Rightarrow \text{K7}$; Putaran 4: $r = 0{,}243293 \Rightarrow \text{K6}$ $\rightarrow$ **Pasangan 2: `(K7, K6)`**.
-   - Putaran 5: $r = 0{,}062297 \Rightarrow \text{K2}$; Putaran 6: $r = 0{,}014375 \Rightarrow \text{K1}$ $\rightarrow$ **Pasangan 3: `(K2, K1)`**.
+   - Putaran 1: $r = 0{,}510747 \in [0{,}4830, 0{,}5253] \Rightarrow \text{K13}$, Putaran 2: $r = 0{,}355967 \in [0{,}3290, 0{,}3606] \Rightarrow \text{K9}$ $\rightarrow$ **Pasangan 1: `(K13, K9)`**.
+   - Putaran 3: $r = 0{,}254659 \Rightarrow \text{K7}$, Putaran 4: $r = 0{,}243293 \Rightarrow \text{K6}$ $\rightarrow$ **Pasangan 2: `(K7, K6)`**.
+   - Putaran 5: $r = 0{,}062297 \Rightarrow \text{K2}$, Putaran 6: $r = 0{,}014375 \Rightarrow \text{K1}$ $\rightarrow$ **Pasangan 3: `(K2, K1)`**.
 
-3. **One-Point Binary Crossover ($P_c = 0{,}85$; 9 dari 12 pasangan mengalami *crossover*, 3 disalin utuh):**
+3. **One-Point Binary Crossover ($P_c = 0{,}85$, 9 dari 12 pasangan mengalami *crossover*, 3 disalin utuh):**
    - **Pasangan 1 (`K13 × K9`):** $R_{\text{cross}} = 0{,}588845 < 0{,}85 \Rightarrow$ **CROSS** pada *crossover point* $t = 5$:
      - `K13 = 01100 | 1111111` $\times$ `K9 = 01000 | 0100000` $\rightarrow$ `Offspring 1 = 011000100000`, `Offspring 2 = 010001111111`.
    - **Pasangan 2 (`K7 × K6`):** $R_{\text{cross}} = 0{,}158356 < 0{,}85 \Rightarrow$ **CROSS** pada *crossover point* $t = 2$:
      - `K7 = 10 | 0110110011` $\times$ `K6 = 00 | 1111010101` $\rightarrow$ `Offspring 3 = 101111010101`, `Offspring 4 = 000110110011`.
 
-4. **Per-Bit Binary Flip Mutation (Skema 1, $P_m = 0{,}01$; terjadi 4 kali balik bit dari $24 \times 12 = 288$ uji bit):**
+4. **Per-Bit Binary Flip Mutation ($P_m = 0{,}01$, terjadi 4 kali balik bit dari $24 \times 12 = 288$ uji bit):**
    - `K6'` bit ke-2 (`r = 0.002000 < 0.01`): `000100010010` $\rightarrow$ `010100010010`.
    - `K13'` bit ke-3 & ke-4 (`r = 0.006178, 0.007223 < 0.01`): `100000100000` $\rightarrow$ `101100100000`.
    - `K17'` bit ke-2 (`r = 0.001566 < 0.01`): `100010001110` $\rightarrow$ **`110010001110`** (`424d`).
@@ -278,13 +271,13 @@ Untuk skenario **kartu Pokémon yang belum masuk katalog**, Tahap 1 (**Franchise
 
 ### 3.3 Catatan Arsip Suplemen (GA Bernilai Real v2 / v2.1)
 
-Baseline historis `tcg/ga_v2.py` (dijelaskan pada §2.7) bekerja pada vektor simplex kontinu $\mathbf{w} \in \Delta^{11}$ menggunakan *3-tournament selection*, *BLX-0.25 crossover*, mutasi Gaussian/sparse-toggle dengan *pruning threshold* $\tau_{\text{prune}} = 0{,}025$, serta elitisme $E = 2$. Mekanisme tersebut hanya disimpan sebagai arsip pembanding historis, bukan bagian dari metodologi utama Classroom SGA CardMatch v2.2.
+Baseline historis `tcg/ga_v2.py` (dijelaskan pada §2.7) bekerja pada vektor *simplex* kontinu $\mathbf{w} \in \Delta^{11}$ menggunakan *3-tournament selection*, *BLX-0.25 crossover*, mutasi Gaussian/sparse-toggle dengan *pruning threshold* $\tau_{\text{prune}} = 0{,}025$, serta elitisme $E = 2$. Mekanisme tersebut disimpan sebagai arsip pembanding historis, bukan bagian dari metodologi utama CardMatch v2.2.
 
-Untuk memahami detail implementasi modul-modul aktif yang dilindungi *checksum* (`preprocess_v2_1.py`, `features_v2.py`, `preprocess.py`, `rejection.py`), baca juga panduan kode beranotasi di [`docs/14_annotated_walkthrough_protected_modules.md`](file:///content/drive/MyDrive/TCG_KNN_GA/docs/14_annotated_walkthrough_protected_modules.md).
+Untuk memahami detail implementasi modul-modul aktif yang dilindungi *checksum* (`preprocess_v2_1.py`, `features_v2.py`, `preprocess.py`, `rejection.py`), baca juga panduan kode beranotasi di [`docs/14_annotated_walkthrough_protected_modules.md`](14_annotated_walkthrough_protected_modules.md).
 
 ---
 
-## 4. Referensi Akademik Terverifikasi
+## 4. Referensi Literatur
 
 1. **Canny, J. (1986).** A Computational Approach to Edge Detection. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, PAMI-8(6), 679–698. DOI: `10.1109/TPAMI.1986.4767851`
 2. **Cha, S.-H. (2007).** Comprehensive Survey on Distance/Similarity Measures between Probability Density Functions. *International Journal of Mathematical Models and Methods in Applied Sciences*, 1(4), 300–307. ISSN: `1998-0140`
@@ -304,6 +297,5 @@ Untuk memahami detail implementasi modul-modul aktif yang dilindungi *checksum* 
 16. **Suzuki, S., & Abe, K. (1985).** Topological structural analysis of digitized binary images by border following. *Computer Vision, Graphics, and Image Processing*, 30(1), 32–46. DOI: `10.1016/0734-189X(85)90016-7`
 17. **Swain, M. J., & Ballard, D. H. (1991).** Color Indexing. *International Journal of Computer Vision (IJCV)*, 7(1), 11–32. DOI: `10.1007/BF00130487`
 18. **Zuiderveld, K. (1994).** Contrast Limited Adaptive Histogram Equalization. In *Graphics Gems IV* (pp. 474–485). Academic Press. DOI: `10.1016/B978-0-12-336156-1.50061-6`
-19. **Mitchell, M. (1999).** *An Introduction to Genetic Algorithms*. MIT Press. *(Dirujuk pada Slide 50 TEL-U AG Sesi 1)*
-20. **Suyanto. (2008).** *Evolutionary Computing*. Penerbit Informatika, Bandung. *(Dirujuk pada Slide 50 TEL-U AG Sesi 1)*
-21. **Universitas Telkom (2025).** *Algoritma Genetika — Materi Kuliah Kecerdasan Buatan* (`12_Optimasi_AG_part1_2025-TELU.pdf`, `13_Optimasi_AG_case 1_2025-TELU.pdf`, `13_Optimasi_AG_case 2_2025-TELU.pdf`, `14_Optimasi_part3_2025-TELU.pdf`).
+19. **Mitchell, M. (1999).** *An Introduction to Genetic Algorithms*. MIT Press.
+20. **Suyanto. (2008).** *Evolutionary Computing*. Penerbit Informatika, Bandung.

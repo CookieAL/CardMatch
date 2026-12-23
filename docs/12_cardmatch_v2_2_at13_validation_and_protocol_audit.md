@@ -4,7 +4,7 @@
 **Locked Configuration yang Dievaluasi (Tidak Diubah):** `artifacts/v2_2_sga/locked_config_v2_2_sga.json`  
 - **SHA-256 File Konfigurasi:** `5c0b99c238a20493833a1bfb618b8cacf12981b3ff155181192d75cd77c14daf`  
 - **Runtime Pipeline Fingerprint:** `a1066121e47deefbade63612cda75b8023ed6eb8a0e3965906dba07339d5b896`  
-- **Metodologi Aktif:** CardMatch v2.2 Classroom SGA 12-bit (`unified_candA_12bit`: Franchise $K = 5$, `699/922d`, 2D `hybrid_margin`; Identity $K = 1$, `287/922d` atau `-68,9%`; `illumination_mode = "none"`; `preprocess_v2_1`; `35.007` kartu terindeks dengan `480` kartu *holdout* Protokol D dikeluarkan).  
+- **Metodologi Aktif:** CardMatch v2.2 SGA 12-bit (`unified_candA_12bit`: Franchise $K = 5$, `699/922d`, 2D `hybrid_margin`, Identity $K = 1$, `287/922d` atau `-68,9%`, `illumination_mode = "none"`, `preprocess_v2_1`, `35.007` kartu terindeks dengan `480` kartu *holdout* Protokol D dikeluarkan).  
 - **Kebijakan Fase 11A:** Tidak ada ambang penolakan yang dikalibrasi ulang, tidak ada kromosom yang diubah, tidak ada eksekusi ulang SGA, dan pada fase ini **belum ada inferensi pada `split = "test"`** (`test_s02` hanya diaudit integritasnya; `test_s01` diarsipkan tanpa inferensi sebagai provisional).
 
 ---

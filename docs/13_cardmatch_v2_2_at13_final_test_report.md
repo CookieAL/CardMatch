@@ -8,7 +8,7 @@
 - **Test Run ID:** `20261215T133645Z_test_5b84a5eb_5c0b99c2` (`manifests_fingerprint = 5b84a5eb...`, `n_errors = 0`, `n_warnings = 0`)
 - **Dua Model Beku yang Dibandingkan (Kondisi Setara: `illumination_mode = "none"`, `preprocess_v2_1`, indeks `35.007` kartu dengan `480` kartu *holdout* Protokol D dikeluarkan):**
   1. **Locked KNN-Only:** Franchise $K = 5$ (`922d`, bobot seragam, 2D `hybrid_margin`) + Identity $K = 1$ (`922d`, bobot seragam).
-  2. **Locked Classroom 12-bit SGA-KNN (`unified_candA_12bit`):** Franchise $K = 5$ (`699d`, `9/12` grup, bit `110110011111`, 2D `hybrid_margin`) + Identity $K = 1$ (`287d`, `3/12` grup, bit `010001100000`, reduksi `-68,9%` dimensi identitas).
+  2. **Locked SGA-KNN 12-bit (`unified_candA_12bit`):** Franchise $K = 5$ (`699d`, `9/12` grup, bit `110110011111`, 2D `hybrid_margin`) + Identity $K = 1$ (`287d`, `3/12` grup, bit `010001100000`, reduksi `-68,9%` dimensi identitas).
 
 ---
 
@@ -17,9 +17,9 @@
 Seluruh `20` foto dari sesi pemotretan terpisah **`test_s02`** (`capture_group = "test-s02-user-phone-20261215"`) dievaluasi satu kali menggunakan *locked configuration* CardMatch v2.2 (`5c0b99c2`). Tidak ada algoritma, kromosom, ambang penolakan, konfigurasi model, maupun label *ground truth* yang diubah sebelum atau sesudah eksekusi, dan seluruh arsip validasi `val_s01` tetap utuh byte-demi-byte.
 
 ### Hasil Utama pada `test_s02` (`N = 20`)
-- **Akurasi End-to-End Keseluruhan:** **Classroom 12-bit SGA-KNN meraih `19 / 20 (95,0%)`** dengan **`0 / 20 (0,0%)` *false acceptance*** di Tahap 1 maupun Tahap 2, mengungguli **Locked KNN-Only pada `17 / 20 (85,0%)`** (`1` *Stage-1 false accept* pada kartu Digimon, `1` *Stage-1 false reject* pada kartu Yu-Gi-Oh! belum terdaftar, dan `1` kegagalan lokalisasi bersama pada kartu Yu-Gi-Oh! `[06]`).
+- **Akurasi End-to-End Keseluruhan:** **SGA-KNN 12-bit meraih `19 / 20 (95,0%)`** dengan **`0 / 20 (0,0%)` *false acceptance*** di Tahap 1 maupun Tahap 2, mengungguli **Locked KNN-Only pada `17 / 20 (85,0%)`** (`1` *Stage-1 false accept* pada kartu Digimon, `1` *Stage-1 false reject* pada kartu Yu-Gi-Oh! belum terdaftar, dan `1` kegagalan lokalisasi bersama pada kartu Yu-Gi-Oh! `[06]`).
 - **Kartu Terdaftar di Indeks (`n = 7`):** Kedua model mencatat **`6 / 7 (85,7%)`** pada *Raw Franchise*, *Accepted Franchise*, *Raw Identity Top-1 / Recall@3 / Recall@5 / MRR (`0.8571`)*, *Post-Stage-1 Routed Top-1*, dan *Accepted End-to-End Identification* (`100,0%` presisi di antara yang diterima, `0,0%` *incorrect accept*). Satu-satunya kegagalan pada kedua model (`[06] VARefar, the Judge of Ball`) bersumber dari *upstream card localization* OpenCV yang mengunci sub-kotak internal berluas `11,56%` dan memutarnya $90^\circ$, lalu keduanya dengan aman menolak input rusak itu di Tahap 1 (`0%` salah terima). Pada `6` kartu yang terlokalisasi dengan benar (`5` Pokémon Indonesia non-foil + `1` Yu-Gi-Oh! Jepang *shattered prism foil*), keduanya meraih `6 / 6 (100%)` *end-to-end*, sementara **SGA-KNN (`287d`) mempertajam rata-rata rasio kecocokan `d1/d2` dari `0,7559` menjadi `0,6006` (`0,5084` vs `0,7069` pada Pokémon) dan menurunkan latensi pencarian Tahap 2 sebesar `23,5%` (`2,44 ms` vs `3,19 ms`)**.
-- **Open-Set dan Penolakan Negatif (`n = 13`):** Classroom SGA-KNN meraih **`3 / 3 (100,0%)`** pada kartu Yu-Gi-Oh! belum terdaftar (mempertahankan *franchise* + menolak identitas sebagai *unknown*, vs `2 / 3` untuk KNN-Only), **`5 / 5 (100,0%)`** pada kartu game tidak didukung (vs `4 / 5` untuk KNN-Only), serta **`5 / 5 (100,0%)`** pada foto objek non-kartu (seri `5 / 5`).
+- **Open-Set dan Penolakan Negatif (`n = 13`):** SGA-KNN meraih **`3 / 3 (100,0%)`** pada kartu Yu-Gi-Oh! belum terdaftar (mempertahankan *franchise* + menolak identitas sebagai *unknown*, vs `2 / 3` untuk KNN-Only), **`5 / 5 (100,0%)`** pada kartu game tidak didukung (vs `4 / 5` untuk KNN-Only), serta **`5 / 5 (100,0%)`** pada foto objek non-kartu (seri `5 / 5`).
 
 ### Penetapan Jujur Status AT-13 (Eksekusi vs Performa Pengenalan)
 
@@ -48,7 +48,7 @@ Seluruh `20` foto dari sesi pemotretan terpisah **`test_s02`** (`capture_group =
 
 ## 3. Ringkasan Enam Tingkat Performa Pengenalan pada `test_s02` (`N = 20`)
 
-| Tingkat Pengenalan | Pembagi (`test_s02`) | Locked KNN-Only (`922d/922d`) | **Locked Classroom SGA-KNN (`699d/287d`)** | Interpretasi |
+| Tingkat Pengenalan | Pembagi (`test_s02`) | Locked KNN-Only (`922d/922d`) | **Locked SGA-KNN 12-bit (`699d/287d`)** | Interpretasi |
 |---|---:|---:|---:|---|
 | **1. Raw Franchise Classification** *(pra-rejection)* | `10` supported (`7` known + `3` unk) | `90,0%` (`9/10`) | **`90,0%` (`9/10`)** | `5/5` PKM, `4/5` YGO (1 meleset karena sub-kotak lokalisasi `[06]`). Pada known (`n=7`): `85,7%` (`6/7`, Macro-F1 `0,7879`). |
 | **2. Accepted Franchise Classification** *(open-set Tahap 1)* | `10` supported / `10` negatif | `80,0%` (`8/10`) supp. / `90,0%` (`9/10`) neg. ditolak | **`90,0%` (`9/10`) supp. / `100,0%` (`10/10`) neg. ditolak** | SGA menghindari *false reject* KNN-Only pada `[10]` (`IMPH-JP019`) sekaligus *false accept* KNN-Only pada `[14]` (`Digimon Thundermon`). |
@@ -148,7 +148,7 @@ Seluruh `20` foto dari sesi pemotretan terpisah **`test_s02`** (`capture_group =
 
 ## 7. Batasan Ruang Lingkup dan Ancaman Validitas (*Threats to Validity*)
 
-Agar kesimpulan akademik tetap proporsional dengan apa yang benar-benar diukur, tujuh batasan berikut wajib menyertai setiap kutipan hasil AT-13:
+Agar kesimpulan tetap proporsional dengan apa yang benar-benar diukur, tujuh batasan berikut wajib menyertai setiap kutipan hasil AT-13:
 
 1. **Ukuran sampel kecil (`n = 20` validasi, `n = 20` test):** Satu foto mewakili `5,0 pp` dari total split, `14,3 pp` dari kartu known (`n = 7`), `33,3 pp` dari Yu-Gi-Oh! belum terdaftar (`n = 3`), dan `50,0 pp` dari Yu-Gi-Oh! known (`n = 2`). Angka persentase ini merupakan bukti uji generalisasi kamera fisik skala kecil, bukan estimasi populasi berpresisi tinggi.
 2. **Komposisi Pokémon non-foil tipe Air di `test_s02`:** Seluruh `5` kartu Pokémon di `test_s02` adalah kartu non-foil tipe Air dengan ilustrasi tunggal di katalog (`Oshawott`, `Piplup`, `Totodile`, `Misty's Psyduck`, `Feebas`). Hasil `5/5 (100%)` di sini berbeda jauh dari `val_s01` (`0/5` E2E meski `5/5` raw Top-1) karena `val_s01` menguji foil pelangi/metalik berat dan *reprint* multi-set. Hasil `test_s02` **tidak** mengklaim masalah foil holografis berat atau pemisahan *reprint* identik sudah terpecahkan.

@@ -2,7 +2,7 @@
 
 Dokumen ini menjadi pendamping belajar untuk modul Python aktif di CardMatch v2.2 yang **tidak boleh diubah in-place** karena *checksum* SHA-256-nya dikunci oleh baseline historis v2 (`backups/cardmatch_v2/source_manifest_v2.json`), *cache* fitur katalog (`catalog_v2.py`), atau *eval cache* v2.2 (`eval_cache.py`).
 
-Dengan adanya panduan ini, seluruh *checksum* historis dan *cache* tetap 100% valid, sementara mahasiswa tetap bisa membaca dan menjelaskan cara kerja setiap operasi penting pada kode aslinya.
+Dengan adanya panduan ini, seluruh *checksum* historis dan *cache* tetap 100% valid, sementara pembaca dan pengembang tetap bisa membaca serta memahami cara kerja setiap operasi penting pada kode aslinya.
 
 ---
 

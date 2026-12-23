@@ -1,4 +1,4 @@
-"""Demo Interaktif Side-by-Side CardMatch v2.2 (KNN-Only vs Classroom SGA-KNN).
+"""Demo Interaktif Side-by-Side CardMatch v2.2 (KNN-Only vs SGA-KNN).
 
 Modul aditif yang menjaga `tcg/colab_demo_v2.py` (v2) dan `tcg/colab_demo_v2_1.py` (v2.1) utuh.
 
@@ -55,7 +55,7 @@ def render_demo_comparison_sga(
     knn_pipeline: CardMatchPipelineV21,
     sga_pipeline: CardMatchPipelineV21,
     sga_config_spec: dict[str, Any] | None = None,
-    title: str = "CardMatch v2.2 (KNN-Only vs Classroom SGA-KNN)",
+    title: str = "CardMatch v2.2 (KNN-Only vs SGA-KNN)",
     top_k: int = 5,
     localization_mode: str = "auto_v2_1",
     manual_corners: np.ndarray | list[list[float]] | None = None,
@@ -64,7 +64,7 @@ def render_demo_comparison_sga(
     image_stem: str = "uploaded_query",
     show_plot: bool = True,
 ) -> dict[str, CardMatchOutputV21]:
-    """Menjalankan demo perbandingan KNN-Only vs Classroom SGA-KNN beserta ringkasan bobot SGA."""
+    """Menjalankan demo perbandingan KNN-Only vs SGA-KNN beserta ringkasan bobot SGA."""
     outputs = render_demo_comparison_v2_1(
         image=image,
         catalog_dir=catalog_dir,

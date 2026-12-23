@@ -1,34 +1,34 @@
-"""Implementasi Simple Genetic Algorithm (SGA) Sesuai Materi Kuliah TEL-U untuk CardMatch v2.2.
+"""Implementasi Simple Genetic Algorithm (SGA) untuk seleksi dan pembobotan fitur CardMatch v2.2.
 
-Modul ini mengimplementasikan algoritma optimasi utama CardMatch v2.2 yang selaras
-langsung dengan 4 materi kuliah Kecerdasan Buatan Universitas Telkom di `references/`:
-- 12_Optimasi_AG_part1_2025-TELU.pdf (SGA biner, Roulette Wheel, 1-point crossover, mutasi per bit)
-- 13_Optimasi_AG_case 1_2025-TELU.pdf (encoding biner 4-bit [0..15], pelacakan best-ever terpisah)
-- 13_Optimasi_AG_case 2_2025-TELU.pdf (seleksi biner 0/1 dengan fitness=0 untuk kromosom tidak valid)
-- 14_Optimasi_part3_2025-TELU.pdf (latihan soal SGA biner & kriteria penghentian)
+Modul ini menerapkan Simple Genetic Algorithm dengan representasi kromosom biner,
+seleksi proporsional fitness (Roulette Wheel Selection), one-point crossover,
+mutasi bit-flip per gen, generational replacement tanpa elitisme, dan pelacakan
+best-ever chromosome terpisah.
 
-Batasan metodologi utama:
-1. Hanya memakai binary chromosome:
-   - Kandidat A ("binary_selection", terpilih sebagai model utama): 12 bit (1 bit per feature group;
-     0 = nonaktif, 1 = aktif dengan bobot merata; all-zero tidak valid -> fitness = 0).
-   - Kandidat B ("binary_weighting"): 48 bit (4 bit per grup x 12 grup; tiap segmen 4-bit
+Ruang pencarian dan desain metodologi:
+1. Representasi binary chromosome:
+   - Kandidat A ("binary_selection", konfigurasi utama terpilih pada validasi): 12 bit
+     (1 bit per feature group. 0 = nonaktif, 1 = aktif dengan bobot merata. Kromosom all-zero
+     dianggap tidak valid dengan fitness = 0).
+   - Kandidat B ("binary_weighting"): 48 bit (4 bit per grup x 12 grup. Tiap segmen 4-bit
      didekode menjadi integer q_g dalam {0..15}, lalu dinormalisasi w_g = q_g / sum(q)).
-   Seluruh operator genetika bekerja langsung pada bit biner; bobot KNN hanyalah fenotipe hasil dekode.
-2. Hanya memakai operator SGA murni (tanpa tournament, BLX-alpha, mutasi Gaussian, maupun elitisme):
+   Seluruh operator genetika bekerja langsung pada bit biner. Bobot KNN merupakan fenotipe
+   hasil dekode.
+2. Operator SGA yang digunakan (tanpa tournament selection, BLX-alpha, mutasi Gaussian, maupun elitisme):
    - Inisialisasi populasi biner acak dengan ukuran genap tetap (default N = 24).
    - Fitness function non-negatif:
-       * "inverse_error" (Slide 31 Sesi 1): f(c) = 1 / (h(c) + fitness_eps), h(c) = error + penalti dimensi.
-       * "direct_nonnegative" (Slide 29 Sesi 1): f(c) = max(0.0, M_val(c) - penalti dimensi).
+       * "inverse_error": f(c) = 1 / (h(c) + fitness_eps), h(c) = max(0, error + penalti dimensi).
+       * "direct_nonnegative": f(c) = max(0.0, M_val(c) - penalti dimensi).
    - Roulette Wheel Selection (P_i = f_i / sum(f), probabilitas kumulatif C_i, N putaran -> N/2 pasangan).
    - One-point crossover (default P_c = 0.85, memilih crossover point acak di {1..L-1} lalu menukar bagian bit setelah titik tersebut).
-   - Per-bit binary flip mutation (Skema 1, default P_m = 0.01 per bit).
+   - Per-bit binary flip mutation (default P_m = 0.01 per bit).
    - Generational replacement penuh dengan pelacakan best-ever chromosome terpisah.
    - Kriteria berhenti: target fitness tercapai atau mencapai generasi maksimum (default 30).
 3. Dilengkapi checkpoint JSON atomik per generasi beserta penyimpanan status RNG Python,
-   evaluation cache agar kromosom identik tidak dihitung ulang, recorded SGA trace Generasi-1,
+   evaluation cache agar kromosom identik tidak dihitung ulang, trace Generasi-1 terekam,
    serta pembanding Matched Binary Random Search pada ruang biner yang sama.
 
-Modul historis `tcg/ga_v2.py` (GA bernilai real v2/v2.1) tetap dilestarikan utuh sebagai arsip pembanding.
+Modul historis `tcg/ga_v2.py` (GA bernilai real v2/v2.1) dipertahankan utuh sebagai arsip pembanding.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ VALID_FITNESS_MODES = ("inverse_error", "direct_nonnegative")
 
 @dataclass
 class SGAConfig:
-    """Konfigurasi parameter utama untuk satu sesi optimasi Classroom SGA.
+    """Konfigurasi parameter utama untuk satu sesi optimasi SGA.
 
     Mengatur representasi kromosom (12-bit atau 48-bit), ukuran populasi genap N,
     batas generasi maksimum, probabilitas crossover (P_c) dan mutasi per bit (P_m),
@@ -63,15 +63,15 @@ class SGAConfig:
     population: int = 24                      # Harus genap >= 2 agar dapat dipasangkan menjadi N/2 pasang parent
     generations: int = 30                     # Batas maksimum generasi per seed
     crossover_prob: float = 0.85              # Peluang one-point crossover (P_c)
-    mutation_prob: float = 0.01               # Peluang balik bit per posisi gen (P_m, Skema 1 TEL-U)
-    fitness_mode: str = "inverse_error"       # "inverse_error" (Slide 31) | "direct_nonnegative" (Slide 29)
+    mutation_prob: float = 0.01               # Peluang balik bit per posisi gen (P_m)
+    fitness_mode: str = "inverse_error"       # "inverse_error" | "direct_nonnegative"
     fitness_eps: float = 0.05                 # Konstanta positif kecil agar penyebut 1/(h(c) + eps) tidak nol
     penalty: float = 0.01                     # Penalti proporsi dimensi aktif (lambda) agar subset tetap ringkas
     target_fitness: float | None = None       # Target fitness opsional untuk penghentian dini
     seeds: tuple[int, ...] = (11, 22, 33)     # Tiga random seed independen untuk menguji stabilitas evolusi
     fixed_k: int = 5                          # Nilai K KNN tetap selama pencarian SGA (5 untuk Franchise, 1 untuk Identity)
     fixed_voting: str = "distance"            # Mode voting KNN tetap ("distance")
-    record_gen1_trace: bool = True            # Simpan recorded SGA trace Generasi-1 -> Generasi-2 untuk verifikasi manual
+    record_gen1_trace: bool = True            # Simpan trace Generasi-1 -> Generasi-2 untuk audit dan inspeksi
 
     def __post_init__(self) -> None:
         if self.representation not in VALID_REPRESENTATIONS:
@@ -150,7 +150,7 @@ def decode_chromosome(
       - Pada Kandidat B (48-bit), tiap potongan 4-bit dikonversi dari biner ke integer q_g dalam [0..15],
         lalu dinormalisasi w_g = q_g / sum(q).
       - Jika seluruh bit bernilai '0' (total == 0), tidak ada fitur yang bisa dipakai KNN.
-        Kromosom ditandai is_valid=False sehingga menerima fitness = 0.0 (sesuai Studi Kasus 2 TEL-U).
+        Kromosom ditandai is_valid=False sehingga menerima fitness = 0.0.
     """
     if representation not in VALID_REPRESENTATIONS:
         raise ValueError(f"Unsupported representation: {representation}")
@@ -231,11 +231,11 @@ def compute_sga_fitness(
     Output:
       Tuple (fitness, error_cost), dengan fitness dijamin >= 0.0 agar probabilitas Roulette Wheel valid.
 
-    Rumus & kaitan kuliah:
+    Definisi rumus:
       - Kromosom all-zero -> (0.0, 1.0) sehingga area Roulette Wheel kosong (P_i = 0).
-      - "inverse_error" (Slide 31 Sesi 1): h(c) = max(0, (1 - M_val) + lambda * frac_dims),
-        lalu f(c) = 1 / (h(c) + eps). Makin kecil error & dimensi, makin tinggi nilai fitness.
-      - "direct_nonnegative" (Slide 29 Sesi 1): f(c) = max(0, M_val - lambda * frac_dims).
+      - "inverse_error": h(c) = max(0, (1 - M_val) + lambda * frac_dims),
+        lalu f(c) = 1 / (h(c) + eps). Makin kecil error dan dimensi, makin tinggi nilai fitness.
+      - "direct_nonnegative": f(c) = max(0, M_val - lambda * frac_dims).
     """
     if not is_valid or not np.isfinite(primary_metric):
         return 0.0, 1.0
@@ -287,7 +287,7 @@ def roulette_wheel_select(
     fitnesses: list[float],
     rng: Random,
 ) -> tuple[list[tuple[int, int]], dict[str, Any]]:
-    """Menjalankan Roulette Wheel Selection sesuai materi kuliah TEL-U (Sesi 1 Slide 33-38).
+    """Memilih pasangan parent secara proporsional terhadap fitness menggunakan Roulette Wheel Selection.
 
     Cara kerja matematis:
       1. Hitung total fitness populasi: F_total = sum(f_i).
@@ -307,7 +307,7 @@ def roulette_wheel_select(
 
     Output:
       Tuple (pairs, details), berisi daftar indeks pasangan parent dan tabel lengkap P_i, C_i,
-      interval roulette, serta angka seleksi r untuk keperluan audit dan pembelajaran.
+      interval roulette, serta angka seleksi r untuk audit reproduksibilitas.
     """
     n = len(population)
     if n < 2 or n % 2 != 0:
@@ -376,12 +376,12 @@ def one_point_crossover(
     crossover_prob: float,
     rng: Random,
 ) -> tuple[str, str, dict[str, Any]]:
-    """Menjalankan one-point binary crossover untuk sepasang parent (TEL-U Sesi 1 Slide 39-40).
+    """Menjalankan one-point binary crossover untuk sepasang parent.
 
     Cara kerja:
       - Ambil bilangan acak R dalam [0, 1).
-      - Jika R < P_c (default 0.85), pilih crossover point acak `cut` di {1..L-1} dari kiri
-        (sesuai Studi Kasus 1 Slide 9), lalu tukar bagian bit setelah titik tersebut dari kedua parent:
+      - Jika R < P_c (default 0.85), pilih crossover point acak `cut` di {1..L-1} dari kiri,
+        lalu tukar bagian bit setelah titik tersebut dari kedua parent:
           child1 = parent1[:cut] + parent2[cut:]
           child2 = parent2[:cut] + parent1[cut:]
       - Jika R >= P_c, tidak terjadi crossover dan kedua parent disalin utuh menjadi offspring.
@@ -415,7 +415,7 @@ def per_bit_mutation(
     mutation_prob: float,
     rng: Random,
 ) -> tuple[str, list[dict[str, Any]]]:
-    """Menjalankan mutasi bit-flip per gen (Skema 1 TEL-U, Slide 41-43).
+    """Menjalankan mutasi bit-flip independen pada setiap posisi gen.
 
     Setiap bit memiliki peluang P_m (default 0.01) untuk berubah.
     Jika bilangan random r < P_m, bit dibalik dari '0' ke '1' atau dari '1' ke '0'.
@@ -450,7 +450,7 @@ def _breed_sga_generation(
 ) -> tuple[list[str], dict[str, Any]]:
     """Menjalankan satu siklus reproduksi SGA penuh untuk membentuk generasi berikutnya.
 
-    Alur berurutan sesuai flowchart kuliah TEL-U:
+    Urutan operator dalam satu generasi:
       Roulette Wheel Selection -> One-Point Crossover -> Per-Bit Mutation -> Generational Replacement.
     Seluruh N offspring menggantikan N individu generasi sebelumnya tanpa menyuntikkan elite ke populasi.
     """
@@ -547,7 +547,7 @@ def run_sga_search(
     feature_fingerprint: str = "",
     stop_after_gens: int | None = None,
 ) -> dict[str, Any]:
-    """Menjalankan pencarian Classroom SGA multi-seed lengkap dengan checkpoint atomik per generasi.
+    """Menjalankan pencarian SGA multi-seed lengkap dengan checkpoint atomik per generasi.
 
     Input:
       - eval_fn: fungsi evaluator validasi KNN (menerima weights, k, voting -> dict metrik).
@@ -567,7 +567,7 @@ def run_sga_search(
       - Evaluasi bobot yang sudah pernah dihitung disimpan di `weight_eval_cache` sehingga
         kromosom duplikat tidak memicu perhitungan KNN ulang.
       - Pelacakan `best_ever_by_seed` dan `best_ever_overall` dilakukan terpisah dari populasi
-        aktif (sesuai Studi Kasus 1 Slide 11 dan Sesi 1 Slide 45).
+        aktif tanpa menyuntikkan elite ke generasi berikutnya.
     """
     t_start = perf_counter()
 
@@ -635,7 +635,7 @@ def run_sga_search(
             rng.setstate((ver, tuple(rng_data), gauss_next))
             pop = list(state["population"])
 
-        # Langkah 2 (Flowchart TEL-U): Evaluasi fitness setiap kromosom pada populasi generasi aktif.
+        # Evaluasi fitness setiap kromosom pada populasi generasi aktif.
         gen_records = [eval_chromosome(bits) for bits in pop]
         gen_fitnesses = [float(r["fitness"]) for r in gen_records]
         gen_best = min(gen_records, key=sga_ranking_key)
@@ -963,7 +963,7 @@ def run_binary_random_control(
 
 
 def format_sga_generation_trace_markdown(trace: dict[str, Any], max_rows: int | None = None) -> str:
-    """Memformat recorded SGA trace Generasi-1 menjadi ringkasan Markdown yang bisa dicek manual.
+    """Memformat trace Generasi-1 terekam menjadi ringkasan Markdown untuk audit.
 
     Label judul dan kunci teks di dalamnya dijaga konsisten agar kompatibel dengan
     dokumen audit terekam serta pengujian otomatis (`tests/test_sga.py`).

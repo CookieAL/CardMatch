@@ -230,7 +230,7 @@ Untuk skenario **kartu Pokémon yang belum masuk katalog**, Tahap 1 (**Franchise
 
 ### 3.2 Recorded SGA Trace Generasi-1 (12-Bit, *Data Eksperimen Aktual*)
 
-> **Status Verifikasi:** Seluruh string biner, nilai *fitness*, probabilitas $P_i$, kumulatif $C_i$, angka seleksi Roulette Wheel $r$, *crossover point* $t$, dan mutasi bit di bawah ini diambil **apa adanya (verbatim)** dari log eksekusi aktual [`artifacts/v2_2_sga/sga_teaching_traces.json`](../artifacts/v2_2_sga/sga_teaching_traces.json) dan [`sga_recorded_gen1_trace.md`](../artifacts/v2_2_sga/sga_recorded_gen1_trace.md) yang dihasilkan oleh [`project/tcg/sga.py`](../project/tcg/sga.py). Tidak ada angka yang direkayasa.
+> **Status Verifikasi:** Seluruh string biner, nilai *fitness*, probabilitas $P_i$, kumulatif $C_i$, angka seleksi Roulette Wheel $r$, *crossover point* $t$, dan mutasi bit di bawah ini diambil **apa adanya (verbatim)** dari log eksekusi aktual [`artifacts/v2_2_sga/sga_teaching_traces.json`](../artifacts/v2_2_sga/sga_teaching_traces.json) dan [`sga_recorded_gen1_trace.md`](../artifacts/v2_2_sga/sga_recorded_gen1_trace.md) yang dihasilkan oleh [`project/tcg/sga.py`](../tcg/sga.py). Tidak ada angka yang direkayasa.
 
 **Konfigurasi Eksekusi (Stage 1 Franchise SGA, Kandidat A 12-bit, `seed = 33`, `k = 5`, `illumination_mode = "none"`):**
 - Ukuran populasi $N = 24$, panjang kromosom $L = 12$, $P_c = 0{,}85$ (*one-point crossover*), $P_m = 0{,}01$ (*per-bit flip mutation*), *generational replacement* tanpa elitisme, dan penyimpanan *best-ever* terpisah.

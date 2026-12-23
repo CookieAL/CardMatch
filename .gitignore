@@ -27,3 +27,9 @@ artifacts/v2_2_sga/*
 !artifacts/v2_2_sga/sga_teaching_traces.json
 !artifacts/v2_2_sga/sga_recorded_gen1_trace.md
 !artifacts/v2_2_sga/figures/
+!artifacts/v2_2_sga/user_photos/
+artifacts/v2_2_sga/user_photos/*
+!artifacts/v2_2_sga/user_photos/figures/
+artifacts/v2_2_sga/user_photos/figures/*
+!artifacts/v2_2_sga/user_photos/figures/at13_val_vs_test_comparison.png
+!artifacts/v2_2_sga/user_photos/figures/at13_test_s02_diagnostics.png

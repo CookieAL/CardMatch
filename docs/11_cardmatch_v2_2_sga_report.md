@@ -3,9 +3,9 @@
 **Tanggal:** 2026-12-15 UTC  
 **Artefak Utama:** [`artifacts/v2_2_sga/`](../artifacts/v2_2_sga) (`locked_config_v2_2_sga.json`, `master_results_v2_2_sga.json`, `sga_teaching_traces.json`, `eval_caches/22b3e1b94d71f87f8240a854/`, `checkpoints/`, `figures/`)  
 **Baseline Historis Terjaga Utuh (Terverifikasi SHA-256):**
-- CardMatch v1 Legacy Baseline: [`backups/baseline_v1/`](../backups/baseline_v1) (`de6f059f066b9475...`)
-- CardMatch v2 Locked Baseline (Advanced GA, historis): [`backups/cardmatch_v2/`](../backups/cardmatch_v2) & [`artifacts/locked_models/locked_config.json`](../artifacts/locked_models/locked_config.json) (`2a840eefb44a8d84...`)
-- CardMatch v2.1 Locked Baseline (Advanced GA + lokalisasi/2D rejection v2.1, historis): [`backups/cardmatch_v2_1/`](../backups/cardmatch_v2_1) & [`artifacts/v2_1/locked_config_v2_1.json`](../artifacts/v2_1/locked_config_v2_1.json) (`59eefcdb107b0a57...`)
+- CardMatch v1 Legacy Baseline: `backups/baseline_v1/` *(arsip workspace penuh)* (`de6f059f066b9475...`)
+- CardMatch v2 Locked Baseline (Advanced GA, historis): `backups/cardmatch_v2/` *(arsip workspace penuh)* & `artifacts/locked_models/locked_config.json` *(arsip workspace penuh)* (`2a840eefb44a8d84...`)
+- CardMatch v2.1 Locked Baseline (Advanced GA + lokalisasi/2D rejection v2.1, historis): `backups/cardmatch_v2_1/` *(arsip workspace penuh)* & `artifacts/v2_1/locked_config_v2_1.json` *(arsip workspace penuh)* (`59eefcdb107b0a57...`)
 
 > **Catatan Status AT-13:** Saat laporan optimasi SGA ini selesai disusun (Fase 10), evaluasi foto fisik independen AT-13 masih menunggu pengambilan foto baru. Setelah itu, evaluasi validasi fisik `val_s01` ($n=20$) dan uji akhir independen `test_s02` ($n=20$) telah selesai dijalankan pada *locked configuration* yang sama (`5c0b99c2...`) dan dilaporkan lengkap di [`docs/12_cardmatch_v2_2_at13_validation_and_protocol_audit.md`](12_cardmatch_v2_2_at13_validation_and_protocol_audit.md) serta [`docs/13_cardmatch_v2_2_at13_final_test_report.md`](13_cardmatch_v2_2_at13_final_test_report.md).
 
@@ -14,7 +14,7 @@
 ## 1. Ringkasan Eksekutif, Metodologi SGA, dan Integritas Partisi
 
 ### 1.1 Spesifikasi Operator Simple Genetic Algorithm (SGA)
-Implementasi optimasi **CardMatch v2.2** di [`project/tcg/sga.py`](../project/tcg/sga.py) menggunakan operator **Simple Genetic Algorithm (SGA)** biner:
+Implementasi optimasi **CardMatch v2.2** di [`project/tcg/sga.py`](../tcg/sga.py) menggunakan operator **Simple Genetic Algorithm (SGA)** biner:
 
 - **Kromosom biner:** Membandingkan **Kandidat A** (12-bit *binary feature-group selection*) dan **Kandidat B** (48-bit `12 × 4`-bit pembobotan integer `[0..15]`).
 - **Inisialisasi acak biner:** Populasi tetap `N = 24` dibangkitkan seragam dari `{0, 1}^L`.
@@ -34,7 +34,7 @@ Setiap partisi evaluasi diaudit secara terbuka (`partition_provenance_audit` di 
 4. **Uji Akhir Foto Fisik Independen (AT-13):** Selesai dievaluasi pada Fase 11A–11B (`val_s01` dan `test_s02`, lihat `docs/12` dan `docs/13`).
 
 ### 1.3 Cache Fitur Evaluasi Persisten di Google Drive
-Modul [`project/tcg/eval_cache.py`](../project/tcg/eval_cache.py) menyimpan seluruh *cache* fitur validasi dan benchmark historis yang sudah melalui `preprocess_v2_1` ke [`artifacts/v2_2_sga/eval_caches/22b3e1b94d71f87f8240a854/`](../artifacts/v2_2_sga/eval_caches/22b3e1b94d71f87f8240a854) (`status = "verified_complete"`, dirujuk oleh `current_eval_cache.json`):
+Modul [`project/tcg/eval_cache.py`](../tcg/eval_cache.py) menyimpan seluruh *cache* fitur validasi dan benchmark historis yang sudah melalui `preprocess_v2_1` ke `artifacts/v2_2_sga/eval_caches/22b3e1b94d71f87f8240a854/` *(arsip workspace penuh)* (`status = "verified_complete"`, dirujuk oleh `current_eval_cache.json`):
 - **4 file terverifikasi SHA-256 dan integritas array** (0 NaN/Inf, norm 922d valid): `val_openset_v21_cache.npz` (`1.95 MB`, `d3c157a893fe...`), `val_known_v21_cache.npz` (`1.19 MB`, `aaf0b69bd12b...`), `historical_benchmark_v21_cache.npz` (`3.67 MB`, `d285bbb08ce3...`), dan `hard_pairs_indices.json` (`9430f04b0149...`).
 - Terverifikasi penuh terhadap *fingerprint* katalog (`bfc55aeb...`), *fingerprint* fitur v2 (`805a9b31...`), hash modul praproses (`preprocess_v2_1.py`, `features_v2.py`, `synthetic.py`, `illumination_mode = "none"`), manifest protokol, serta `6/6` paritas numerik 6 desimal dengan hasil SGA yang selesai.
 
@@ -42,7 +42,7 @@ Modul [`project/tcg/eval_cache.py`](../project/tcg/eval_cache.py) menyimpan selu
 
 ## 2. Pilot Terbatas: Perbandingan Rumus Fitness dan Representasi
 
-Sebelum menjalankan optimasi penuh 3 seed × 30 generasi, kami menjalankan pilot validasi terbatas (`population = 16`, `generations = 10`, `seed = 11`, [`pilot_sga_comparison.json`](../artifacts/v2_2_sga/pilot_sga_comparison.json)) untuk membandingkan `inverse_error` ($f(c) = 1 / ((1 - M_{\text{val}}) + \lambda \cdot \text{frac\_dims} + 0{,}05)$) melawan `direct_nonnegative` ($f(c) = \max(0, M_{\text{val}} - \lambda \cdot \text{frac\_dims})$):
+Sebelum menjalankan optimasi penuh 3 seed × 30 generasi, kami menjalankan pilot validasi terbatas (`population = 16`, `generations = 10`, `seed = 11`, `pilot_sga_comparison.json` *(arsip workspace penuh)*) untuk membandingkan `inverse_error` ($f(c) = 1 / ((1 - M_{\text{val}}) + \lambda \cdot \text{frac\_dims} + 0{,}05)$) melawan `direct_nonnegative` ($f(c) = \max(0, M_{\text{val}} - \lambda \cdot \text{frac\_dims})$):
 
 | Tugas Pilot | Kandidat & Mode Fitness | Best Primary | Best Fitness | Dim Aktif | Eval Unik | Waktu (d) |
 |---|---|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Sebelum menjalankan optimasi penuh 3 seed × 30 generasi, kami menjalankan pilot
 
 ## 3. Validasi Penuh (Kondisi Setara) dan Pemilihan Kandidat Berbasis Validasi
 
-Eksperimen SGA penuh (`population = 24`, `generations = 30`, $P_c = 0{,}85$, $P_m = 0{,}01$, `seeds = (11, 22, 33)`, *checkpoint* atomik di [`artifacts/v2_2_sga/checkpoints/`](../artifacts/v2_2_sga/checkpoints)) dibandingkan pada kondisi yang 100% setara melawan Uniform KNN (`922d`), kedua *Matched Binary Random Search Control* (`12-bit` dan `48-bit` dengan anggaran evaluasi unik dan kalibrasi penolakan identik), serta baseline historis v2.1 Advanced GA.
+Eksperimen SGA penuh (`population = 24`, `generations = 30`, $P_c = 0{,}85$, $P_m = 0{,}01$, `seeds = (11, 22, 33)`, *checkpoint* atomik di `artifacts/v2_2_sga/checkpoints/` *(arsip workspace penuh)*) dibandingkan pada kondisi yang 100% setara melawan Uniform KNN (`922d`), kedua *Matched Binary Random Search Control* (`12-bit` dan `48-bit` dengan anggaran evaluasi unik dan kalibrasi penolakan identik), serta baseline historis v2.1 Advanced GA.
 
 ### 3.1 Tahap 1 — Validasi Franchise & Kalibrasi Open-Set (`k = 5`, `600` Supported + `60` MTG M21 + `80` Non-Card)
 
@@ -97,7 +97,7 @@ Berdasarkan bukti validasi saja (`validation_model_selection_audit`), **Kandidat
 
 > **Catatan Provenance:** Tabel ini menggunakan ulang partisi benchmark historis v2/v2.1 untuk perbandingan lintas versi. Partisi ini **bukan** *untouched final test set* karena `test_known_idx` pernah memengaruhi pemilihan *routing* Tahap 5A pada v2 dan seluruh partisi sudah pernah diamati sebelum v2.2. Tidak ada proses fitting atau kalibrasi v2.2 yang menyentuh partisi ini.
 
-Sumber JSON: [`artifacts/experiments_v2/master_results_summary.json`](../artifacts/experiments_v2/master_results_summary.json), [`artifacts/v2_1/master_results_v2_1.json`](../artifacts/v2_1/master_results_v2_1.json), dan [`artifacts/v2_2_sga/master_results_v2_2_sga.json`](../artifacts/v2_2_sga/master_results_v2_2_sga.json):
+Sumber JSON: `artifacts/experiments_v2/master_results_summary.json` *(arsip workspace penuh)*, `artifacts/v2_1/master_results_v2_1.json` *(arsip workspace penuh)*, dan [`artifacts/v2_2_sga/master_results_v2_2_sga.json`](../artifacts/v2_2_sga/master_results_v2_2_sga.json):
 
 | Partisi Benchmark Historis *(Bukan Untouched Final Test)* | v2 Adv GA *(hist.)* | v2.1 Adv GA *(hist.)* | v2.2 KNN-Only (`922d`) | **v2.2 SGA 12-bit (UTAMA)** | v2.2 SGA 48-bit (Cand B) | v2.2 Rnd Ctrl 12-bit | v2.2 Rnd Ctrl 48-bit |
 |---|---:|---:|---:|---:|---:|---:|---:|

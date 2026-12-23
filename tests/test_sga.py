@@ -1,15 +1,14 @@
-"""Isolated unit tests for CardMatch v2.2 Classroom-Aligned Simple Genetic Algorithm (SGA).
+"""Unit test terisolasi untuk Simple Genetic Algorithm (CardMatch v2.2).
 
-Verifies all TEL-U lecture & Master Directive requirements:
-1. Candidate A (12-bit binary selection) & Candidate B (48-bit binary weighting) decoding + all-zero invalidity.
-2. Nonnegative fitness formulations (inverse_error & direct_nonnegative), negative/NaN objective safety.
-3. Exact TEL-U Roulette Wheel Selection probabilities, cumulative wheel intervals, zero-fitness exclusion,
-   and safe zero-total-fitness fallback.
-4. Exact one-point binary crossover & per-bit binary flip mutation (Skema 1).
-5. Generational replacement (no elitism injection) + separate best-ever tracking across generations.
-6. Atomic per-generation checkpointing, exact deterministic bit-for-bit resume across interruptions,
-   fingerprint mismatch rejection, duplicate evaluation caching, and complete Generation-1 audit trace.
-7. Matched binary Random Search control parity.
+Memverifikasi perilaku operator genetika, determinisme, dan keamanan eksekusi:
+1. Dekode kromosom biner Kandidat A (12-bit) & Kandidat B (48-bit) serta penolakan all-zero.
+2. Fungsi fitness non-negatif (`inverse_error` & `direct_nonnegative`) dan penanganan nilai negatif/NaN.
+3. Probabilitas Roulette Wheel Selection, interval kumulatif C_i, pengecualian fitness=0, dan fallback aman.
+4. One-point binary crossover dan per-bit binary flip mutation (Skema 1).
+5. Generational replacement tanpa elitisme + pelacakan best-ever terpisah yang monoton.
+6. Checkpoint atomik per generasi, resume deterministik bit-demi-bit lengkap dengan status RNG,
+   penolakan fingerprint tidak cocok, serta jejak Generasi-1 lengkap.
+7. Paritas dan resume Matched Binary Random Search Control.
 """
 from __future__ import annotations
 
@@ -92,7 +91,7 @@ def test_fitness_nonnegative_and_edge_cases() -> None:
 
 
 def test_roulette_wheel_telu_case2_and_zero_total_fallback() -> None:
-    # Exact check matching TEL-U Case 2 Slide 8: K1=650, K2=200, K3=0 (invalid), K4=350 -> total 1200
+    # Fixed reference case: K1=650, K2=200, K3=0 (invalid), K4=350 -> total 1200
     pop = ["0101100", "0010010", "1111000", "0100011"]
     fits = [650.0, 200.0, 0.0, 350.0]
     rng = Random(42)
@@ -249,4 +248,102 @@ def test_sga_demo_summary_and_loader_guards(tmp_path: Path) -> None:
     bad_cfg.write_text('{"schema": "wrong_schema"}', encoding="utf-8")
     with pytest.raises(ValueError, match="Unexpected v2.2 SGA schema"):
         load_locked_pipelines_v2_2_sga(tmp_path)
+
+
+def test_sga_persists_checkpoint_and_rng_state_every_generation(tmp_path: Path) -> None:
+    import json
+
+    target = np.zeros(len(GROUP_SPECS), dtype=np.float64)
+    target[0] = 0.5
+    target[5] = 0.5
+
+    def fake_eval(weights: np.ndarray, k: int, voting: str) -> dict[str, float]:
+        return {"primary": max(0.0, 1.0 - float(np.linalg.norm(weights - target)))}
+
+    cfg = SGAConfig(
+        representation="binary_selection",
+        population=6,
+        generations=3,
+        crossover_prob=0.85,
+        mutation_prob=0.02,
+        seeds=(11, 22),
+        fixed_k=5,
+        fixed_voting="distance",
+    )
+    uninterrupted = run_sga_search(fake_eval, "primary", cfg, checkpoint_path=None, fingerprint="every_gen_fp")
+
+    ckpt = tmp_path / "every_gen_ckpt.json"
+    total_gens = len(cfg.seeds) * cfg.generations
+    for g in range(1, total_gens + 1):
+        res = run_sga_search(
+            fake_eval, "primary", cfg,
+            checkpoint_path=ckpt, fingerprint="every_gen_fp",
+            dataset_fingerprint="ds1", feature_fingerprint="ft1",
+            stop_after_gens=g,
+        )
+        disk_state = json.loads(ckpt.read_text(encoding="utf-8"))
+        assert disk_state["completed_generations"] == g
+        assert disk_state["rng_state_persisted_every_generation"] is True
+        assert disk_state["last_completed_rng_state"] is not None
+        assert len(disk_state["last_completed_rng_state"]) == 3
+        if g % cfg.generations != 0:
+            assert disk_state["rng_state"] is not None
+            assert res["status"] == "paused"
+        else:
+            seed_done = str(cfg.seeds[(g // cfg.generations) - 1])
+            assert seed_done in disk_state["seed_final_rng_states"]
+            assert disk_state["seed_final_rng_states"][seed_done] is not None
+
+    assert res["status"] == "completed"
+    assert res["winner"] == uninterrupted["winner"]
+    assert res["history"] == uninterrupted["history"]
+
+
+def test_binary_random_control_checkpoint_and_exact_rng_resume(tmp_path: Path) -> None:
+    import json
+
+    target = np.zeros(len(GROUP_SPECS), dtype=np.float64)
+    target[2] = 1.0
+
+    def fake_eval(weights: np.ndarray, k: int, voting: str) -> dict[str, float]:
+        return {"primary": max(0.0, 1.0 - float(np.linalg.norm(weights - target)))}
+
+    cfg = SGAConfig(
+        representation="binary_weighting",
+        population=6,
+        generations=4,
+        seeds=(11, 22),
+        fixed_k=1,
+        fixed_voting="distance",
+    )
+    full_rnd = run_binary_random_control(fake_eval, "primary", cfg, budget_per_seed=14)
+
+    ckpt = tmp_path / "rnd_ckpt.json"
+    paused = run_binary_random_control(
+        fake_eval, "primary", cfg, budget_per_seed=14,
+        checkpoint_path=ckpt, fingerprint="rnd_fp",
+        dataset_fingerprint="ds1", feature_fingerprint="ft1",
+        stop_after_steps=1,
+    )
+    assert paused["status"] == "paused"
+    disk = json.loads(ckpt.read_text(encoding="utf-8"))
+    assert disk["rng_state"] is not None
+    assert disk["last_completed_rng_state"] is not None
+
+    with pytest.raises(ValueError, match="fingerprint mismatch"):
+        run_binary_random_control(fake_eval, "primary", cfg, budget_per_seed=14, checkpoint_path=ckpt, fingerprint="BAD")
+    with pytest.raises(ValueError, match="budget mismatch"):
+        run_binary_random_control(fake_eval, "primary", cfg, budget_per_seed=15, checkpoint_path=ckpt, fingerprint="rnd_fp")
+
+    resumed = run_binary_random_control(
+        fake_eval, "primary", cfg, budget_per_seed=14,
+        checkpoint_path=ckpt, fingerprint="rnd_fp",
+        dataset_fingerprint="ds1", feature_fingerprint="ft1",
+    )
+    assert resumed["status"] == "completed"
+    assert resumed["winner"] == full_rnd["winner"]
+    assert resumed["history"] == full_rnd["history"]
+    disk_done = json.loads(ckpt.read_text(encoding="utf-8"))
+    assert set(disk_done["seed_final_rng_states"].keys()) == {"11", "22"}
+
 

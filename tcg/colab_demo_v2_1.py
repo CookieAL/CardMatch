@@ -101,15 +101,17 @@ def render_demo_comparison_v2_1(
     persist_dir: Path | None = None,
     image_stem: str = "uploaded_query",
     show_plot: bool = True,
+    knn_label: str = "KNN-Only (v2.1)",
+    ga_label: str = "GA-KNN (v2.1)",
 ) -> dict[str, CardMatchOutputV21]:
     """Menjalankan perbandingan visual dan teks antara KNN-Only dan model GA/SGA-KNN untuk satu foto."""
     rgb = to_rgb_array(image)
     out_knn = knn_pipeline.predict_image(
         rgb, top_k=top_k, manual_corners=manual_corners, localization_mode=localization_mode
     )
-    outputs: dict[str, CardMatchOutputV21] = {"KNN-Only (v2.1)": out_knn}
+    outputs: dict[str, CardMatchOutputV21] = {knn_label: out_knn}
     if ga_pipeline is not None:
-        outputs["GA-KNN (v2.1)"] = ga_pipeline.predict_image(
+        outputs[ga_label] = ga_pipeline.predict_image(
             rgb, top_k=top_k, manual_corners=manual_corners, localization_mode=localization_mode
         )
 
@@ -164,7 +166,7 @@ def render_demo_comparison_v2_1(
         elif res.franchise_accepted and res.identity_status == "unknown_identity":
             diag_top = res.top_candidates[0]["card_name"][:28] if res.top_candidates else "None"
             banner = _status_banner(
-                f"FRANCHISE CONFIRMED:\n{res.franchise_label.upper()}\n\nID: UNCATALOGUED / UNKNOWN",
+                f"FRANCHISE CONFIRMED:\n{res.franchise_label.upper()}\n\nID: UNKNOWN / NOT ACCEPTED",
                 [
                     f"Tier: {res.franchise_acceptance_tier}",
                     f"Franchise d={res.franchise_winner_mean_k_distance:.3f} (ratio={res.franchise_competing_ratio:.3f})",
@@ -176,7 +178,7 @@ def render_demo_comparison_v2_1(
                 fg_color="#8a4b00",
             )
             ax.imshow(banner)
-            ax.set_title(f"{name}\nFranchise Retained, ID Uncatalogued", fontsize=8.5, color="#8a4b00")
+            ax.set_title(f"{name}\nFranchise Retained, Identity Unknown", fontsize=8.5, color="#8a4b00")
         elif res.franchise_status == "unconfirmed_franchise_candidate":
             diag_top = res.diagnostic_top_candidates[0]["card_name"][:28] if res.diagnostic_top_candidates else "None"
             banner = _status_banner(
@@ -316,6 +318,8 @@ def compare_localization_modes_v2_1(
     title: str = "Localization Mode Comparison",
     save_path: Path | None = None,
     show_plot: bool = True,
+    knn_label: str = "KNN-Only (v2.1)",
+    ga_label: str = "GA-KNN (v2.1)",
 ) -> dict[str, dict[str, CardMatchOutputV21]]:
     """Easy side-by-side comparison of auto_v2_1 vs full_image (+ auto_v2 / manual_corners)."""
     rgb = to_rgb_array(image)
@@ -331,7 +335,7 @@ def compare_localization_modes_v2_1(
     for r_i, (m, mc) in enumerate(modes):
         ok = knn_pipeline.predict_image(rgb, top_k=5, manual_corners=mc, localization_mode=m)
         og = ga_pipeline.predict_image(rgb, top_k=5, manual_corners=mc, localization_mode=m)
-        all_out[m] = {"KNN-Only": ok, "GA-KNN": og}
+        all_out[m] = {knn_label: ok, ga_label: og}
 
         axes[r_i, 0].imshow(draw_localization_debug_v2_1(rgb, ok.localization, show_rejected=(m == "auto_v2_1")))
         axes[r_i, 0].set_title(f"{m} | {ok.localization.status} (conf={ok.localization.confidence:.2f})", fontsize=9)
@@ -341,17 +345,17 @@ def compare_localization_modes_v2_1(
         ga_top = (og.top_candidates or og.diagnostic_top_candidates)
         knn_top = (ok.top_candidates or ok.diagnostic_top_candidates)
         summary_lines = [
-            f"KNN-Only Fr: {ok.franchise_label} ({ok.franchise_status})",
+            f"{knn_label} Fr: {ok.franchise_label} ({ok.franchise_status})",
             f"  d_win={ok.franchise_winner_mean_k_distance:.3f}, r={ok.franchise_competing_ratio:.3f}",
             f"  ID: {ok.identity_status} | Top1: {(knn_top[0]['label'][:26] if knn_top else 'none')}",
             "",
-            f"GA-KNN Fr: {og.franchise_label} ({og.franchise_status})",
+            f"{ga_label} Fr: {og.franchise_label} ({og.franchise_status})",
             f"  d_win={og.franchise_winner_mean_k_distance:.3f}, r={og.franchise_competing_ratio:.3f}",
             f"  ID: {og.identity_status} | Top1: {(ga_top[0]['label'][:26] if ga_top else 'none')}",
         ]
         banner = _status_banner(f"{title}\nMode: {m}", summary_lines, bg_color="#f7f9fc", fg_color="#1c2b3a")
         axes[r_i, 2].imshow(banner)
-        axes[r_i, 2].set_title("KNN-Only vs GA-KNN Summary", fontsize=9)
+        axes[r_i, 2].set_title(f"{knn_label} vs {ga_label} Summary", fontsize=9)
         for c_i in range(3):
             axes[r_i, c_i].axis("off")
 

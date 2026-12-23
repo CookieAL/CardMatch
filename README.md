@@ -13,9 +13,9 @@ CardMatch merupakan proyek pengenalan kartu Pokémon TCG dan Yu-Gi-Oh! TCG berba
 - **Franchise yang didukung:** **Pokémon TCG** (`21.340` referensi katalog) dan **Yu-Gi-Oh! TCG** (`14.147` referensi katalog).
 - **Penanganan data *open-set*:**
   - Kartu dari *franchise* lain (misalnya *Magic: The Gathering*, *Digimon*, *CookieRun: Braverse*) serta foto non-kartu ditolak pada Tahap 1 (*Franchise Rejection Gate*).
-  - Kartu Pokémon atau Yu-Gi-Oh! yang belum terdaftar di indeks (`35.007` kartu terindeks; `480` kartu dikeluarkan untuk pengujian *open-set*) tetap dikenali berdasarkan *franchise* dan diberi status `unknown_identity` pada Tahap 2.
+  - Kartu Pokémon atau Yu-Gi-Oh! yang tidak dapat dicocokkan secara yakin dengan indeks (`35.007` kartu terindeks, dengan `480` kartu dikeluarkan untuk pengujian *open-set*) tetap dikenali berdasarkan *franchise* dan diberi status `unknown_identity` pada Tahap 2.
   - Kartu *reprint* dengan beberapa edisi berilustrasi identik ditandai `ambiguous_identity` karena sistem belum dapat membedakan edisi kartu secara pasti.
-- **Ruang lingkup sistem:** *pipeline* utama tidak menggunakan CNN, *neural network*, *transformer*, OCR, maupun SIFT/ORB; seluruh lokalisasi kartu dan ekstraksi fitur menggunakan OpenCV klasik.
+- **Ruang lingkup sistem:** *pipeline* utama tidak menggunakan CNN, *neural network*, *transformer*, OCR, maupun SIFT/ORB. Seluruh lokalisasi kartu dan ekstraksi fitur menggunakan OpenCV klasik.
 
 ---
 
@@ -134,7 +134,7 @@ Panduan rinci berbahasa Indonesia tersedia pada [docs/USER_GUIDE_ID.md](docs/USE
 
 1. **Buka folder paket runtime `CardMatch_v2_2_Runtime` (~549 MiB)** di Google Drive *(hak akses Viewer / read-only)*:  
    `https://drive.google.com/drive/folders/1ySWRVhrnq0CcCbt9RM3KyAvWjZySIwBS?usp=sharing`
-2. Di Google Drive, klik nama folder **`CardMatch_v2_2_Runtime`** di bagian atas (atau klik kanan folder) -> **Organize -> Add shortcut** (*Tambahkan shortcut*) -> **All locations -> My Drive -> Add** (atau klik ikon **Add shortcut to Drive** di kanan atas; pertahankan nama folder). Shortcut ini **tidak memakai kuota penyimpanan Drive Anda**.
+2. Di Google Drive, klik nama folder **`CardMatch_v2_2_Runtime`** di bagian atas (atau klik kanan folder) -> **Organize -> Add shortcut** (*Tambahkan shortcut*) -> **All locations -> My Drive -> Add** (atau klik ikon **Add shortcut to Drive** di kanan atas, dan pertahankan nama folder). Shortcut ini **tidak memakai kuota penyimpanan Drive Anda**.
 3. Buka notebook melalui tombol berikut:  
    [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CookieAL/CardMatch/blob/main/TCG_KNN_GA_Colab.ipynb)
 4. *(Opsional)* Aktifkan GPU: **Runtime -> Change runtime type -> T4 GPU**.
@@ -152,13 +152,13 @@ Panduan rinci berbahasa Indonesia tersedia pada [docs/USER_GUIDE_ID.md](docs/USE
 
 ## Recognition Output and Interpretation
 
-Demo interaktif pada Bagian 10 (`tcg-21`) menampilkan empat panel sekaligus: **(1)** foto asli beserta kotak kandidat lokalisasi, **(2)** citra kanonik `160 × 224` beserta hasil pemeriksaan *blur* dan *glare*, **(3)** hasil `KNN-Only (922d)`, dan **(4)** hasil `SGA-KNN (699d / 287d)`, disertai daftar *Top-5* kandidat katalog dan *thumbnail* referensi:
+Demo interaktif pada Bagian 10 (`tcg-21`) menampilkan empat panel sekaligus: **(1)** foto asli beserta kotak kandidat lokalisasi, **(2)** citra kanonik `160 × 224` beserta hasil pemeriksaan *blur* dan *glare*, **(3)** hasil `KNN-Only (v2.2)` (`922d`), dan **(4)** hasil `SGA-KNN (v2.2)` (`699d / 287d`), disertai daftar *Top-5* kandidat katalog dan *thumbnail* referensi:
 
 | Status Output | Arti Teknis |
 |---|---|
 | `ACCEPTED` + `known_match` | *Franchise* diterima pada Tahap 1 dan identitas kartu memenuhi kriteria penerimaan pada katalog `35.007` kartu (`d1` dan rasio `d1/d2` memenuhi ambang penerimaan Tahap 2). |
 | `ACCEPTED` + `ambiguous_identity` | *Franchise* diterima dan kandidat terdekat memiliki kemiripan visual yang tinggi, tetapi kandidat `#2` terlalu mirip (umum pada *reprint* berilustrasi identik). |
-| `ACCEPTED` + `unknown_identity` | *Franchise* diterima (Pokémon atau Yu-Gi-Oh!), tetapi kartu belum terdaftar di katalog atau hasil pencocokan dapat dipengaruhi pantulan foil yang kuat. |
+| `ACCEPTED` + `unknown_identity` | *Franchise* diterima (Pokémon atau Yu-Gi-Oh!), tetapi sistem belum dapat menerima identitas katalog secara yakin. Status ini tidak selalu berarti kartu absen dari katalog karena juga dapat dipicu pantulan foil kuat, lokalisasi kurang tepat, atau kartu *alternative artwork* yang tidak memiliki ilustrasi padanan di indeks. |
 | `unconfirmed_franchise_candidate` | Hasil klasifikasi berada di sekitar ambang penerimaan Tahap 1 (`accepted = False`). Kandidat ditampilkan hanya dengan label `[DIAGNOSTIC ONLY]`. |
 | `rejected_unsupported_or_noncard` | Ditolak pada Tahap 1 sebagai kartu *franchise* tidak didukung atau objek non-kartu. |
 
@@ -182,7 +182,7 @@ Seluruh hasil berikut menggunakan konfigurasi tetap `locked_config_v2_2_sga.json
 | Level 3 — Exact-Printing Identification | N/A | N/A | N/A | N/A |
 | Rata-rata Rasio `d1/d2` Known *(nilai lebih kecil menunjukkan pemisahan kandidat yang lebih baik)* | 0,7890 | **0,6547** | 0,7559 | **0,6006** |
 
-> **Klarifikasi metrik:** angka **`19/20 (95,0%)`** pada `test_s02` adalah **tingkat keberhasilan sistem secara keseluruhan (*end-to-end correctness*)** (mencakup kartu dikenal, kartu belum terdaftar, kartu *unsupported*, dan objek non-kartu), **bukan** akurasi identifikasi kartu yang terdaftar (*known-card identification* = **`6/7` atau `85,7%`** untuk KNN-Only maupun SGA-KNN; kedua metode gagal pada sampel `[06]` karena lokalisasi mendeteksi bagian internal kartu sehingga sampel ditolak pada Tahap 1).
+> **Klarifikasi metrik:** angka **`19/20 (95,0%)`** pada `test_s02` adalah **tingkat keberhasilan sistem secara keseluruhan (*end-to-end correctness*)** (mencakup kartu dikenal, kartu belum terdaftar, kartu *unsupported*, dan objek non-kartu), **bukan** akurasi identifikasi kartu yang terdaftar (*known-card identification* = **`6/7` atau `85,7%`** untuk KNN-Only maupun SGA-KNN). Kedua metode gagal pada sampel `[06]` karena lokalisasi mendeteksi bagian internal kartu sehingga sampel ditolak pada Tahap 1.
 
 ![Perbandingan Evaluasi Foto Fisik val_s01 vs test_s02](artifacts/v2_2_sga/user_photos/figures/at13_val_vs_test_comparison.png)
 
@@ -203,8 +203,9 @@ Pada partisi *benchmark* historis v2/v2.1 (evaluasi regresi dengan kondisi setar
 1. **Cakupan bahasa katalog:** `99,997%` katalog referensi berbahasa Inggris (`0` karakter CJK). Kartu fisik berbahasa Indonesia atau Jepang hanya dinilai pada *Level 2* (padanan ilustrasi / *passcode*), sedangkan *Level 3* (*exact printing*) berstatus `N/A`.
 2. **Ukuran sampel fisik terbatas:** `val_s01` dan `test_s02` masing-masing terdiri dari `20` sampel. Seluruh 5 kartu Pokémon di `test_s02` adalah kartu non-foil tipe Air tanpa *reprint*, dan tidak ada sampel Pokémon belum terdaftar pada `test_s02`.
 3. **Pantulan foil dan *reprint* identik:** pantulan holografis yang kuat (seperti di `val_s01`) dapat menyebabkan jarak fitur melebihi ambang penerimaan meskipun *Raw Top-1* benar, sementara kartu *reprint* dengan ilustrasi sama memicu status `ambiguous_identity`.
-4. **Orientasi dan format gambar:** koreksi rotasi otomatis mendukung rotasi $90^\circ$, tetapi belum mendukung rotasi terbalik $180^\circ$. Foto `.heic` dari iPhone perlu dikonversi ke `.jpg` atau `.png` terlebih dahulu.
+4. **Orientasi dan format gambar:** koreksi rotasi otomatis mendukung rotasi $90^\circ$, tetapi belum mendukung rotasi terbalik $180^\circ$. Format gambar statis yang didukung secara resmi adalah `.jpg`, `.png`, dan `.webp`. Foto `.heic` dari iPhone perlu dikonversi terlebih dahulu, dan dukungan umum untuk *animated GIF* tidak diklaim meskipun Pillow kadang dapat mendekode satu *frame*.
 5. **Kegagalan lokalisasi pada foto terpotong sangat rapat:** garis tepi tipis dapat membuat foto lolos dari `already_cropped` dan mendeteksi bagian internal kartu sebagai batas kartu (solusi di demo: aktifkan `COMPARE_LOCALIZATION_MODES = True` atau `LOCALIZATION_MODE = "full_image"` / `MANUAL_CORNERS`).
+6. **Alternative artwork pada passcode Yu-Gi-Oh! yang sama:** setiap *passcode* pada katalog Yu-Gi-Oh! (`14.147` kartu) hanya memiliki `1` gambar referensi (`identity_level = "card"`, misalnya `Blue-Eyes White Dragon` pada `yugioh::89631139`). Cetakan dengan *alternative artwork* pada *passcode* yang sama dapat ditolak pada Tahap 2 sebagai `unknown_identity` sambil tetap mempertahankan *franchise* Yu-Gi-Oh! tanpa menerima identitas yang keliru.
 
 ---
 
@@ -248,5 +249,5 @@ Jika Anda ingin membangun ulang katalog, *cache* fitur `922d`, atau menjalankan 
 ## Attribution and Licensing
 
 - **Dataset pihak ketiga:** katalog dibangun dari dataset komunitas Kaggle (`ellimaaac/pokemon-tcg-all-image-cards` v9 dan `faresbbch/all-yu-gi-oh-cards` v2, diberi label `CC0: Public Domain` oleh pengunggah Kaggle) serta citra uji *Magic: The Gathering* dari Scryfall API.
-- **Hak kekayaan intelektual:** seluruh ilustrasi kartu, nama karakter, dan merek dagang Pokémon, Yu-Gi-Oh!, Magic: The Gathering, Digimon, dan lainnya tetap merupakan hak milik pemegang hak masing-masing (The Pokémon Company / Nintendo / Creatures / GAME FREAK; Konami Digital Entertainment / Studio Dice / Shueisha / TV Tokyo; Wizards of the Coast; dan lainnya). Repositori ini tidak mendistribusikan file gambar dataset mentah maupun memberikan lisensi atas materi pihak ketiga. Paket runtime berisi *thumbnail* referensi (`thumbnails.zip`) ditujukan untuk evaluasi dan demonstrasi non-komersial. Label lisensi dataset dari pengunggah tidak serta-merta memberikan izin redistribusi ilustrasi kartu yang dimiliki pihak ketiga.
+- **Hak kekayaan intelektual:** seluruh ilustrasi kartu, nama karakter, dan merek dagang Pokémon, Yu-Gi-Oh!, Magic: The Gathering, Digimon, dan lainnya tetap merupakan hak milik pemegang hak masing-masing (The Pokémon Company, Nintendo, Creatures, GAME FREAK, Konami Digital Entertainment, Studio Dice, Shueisha, TV Tokyo, Wizards of the Coast, dan pemegang hak terkait lainnya). Repositori ini tidak mendistribusikan file gambar dataset mentah maupun memberikan lisensi atas materi pihak ketiga. Paket runtime berisi *thumbnail* referensi (`thumbnails.zip`) ditujukan untuk evaluasi dan demonstrasi non-komersial. Label lisensi dataset dari pengunggah tidak serta-merta memberikan izin redistribusi ilustrasi kartu yang dimiliki pihak ketiga.
 - **Bantuan AI:** AI digunakan sebagai alat bantu dalam sebagian proses pengembangan perangkat lunak dan penyusunan dokumentasi.

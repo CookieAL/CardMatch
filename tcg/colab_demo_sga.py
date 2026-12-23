@@ -63,8 +63,10 @@ def render_demo_comparison_sga(
     persist_dir: Path | None = None,
     image_stem: str = "uploaded_query",
     show_plot: bool = True,
+    knn_label: str = "KNN-Only (v2.2)",
+    sga_label: str = "SGA-KNN (v2.2)",
 ) -> dict[str, CardMatchOutputV21]:
-    """Menjalankan demo perbandingan KNN-Only vs SGA-KNN beserta ringkasan bobot SGA."""
+    """Menjalankan demo perbandingan KNN-Only (v2.2) vs SGA-KNN (v2.2) beserta ringkasan bobot SGA."""
     outputs = render_demo_comparison_v2_1(
         image=image,
         catalog_dir=catalog_dir,
@@ -78,6 +80,8 @@ def render_demo_comparison_sga(
         persist_dir=persist_dir,
         image_stem=image_stem,
         show_plot=show_plot,
+        knn_label=knn_label,
+        ga_label=sga_label,
     )
     if sga_config_spec is not None:
         print("\n" + format_sga_model_summary(sga_config_spec))
@@ -91,7 +95,33 @@ def render_demo_comparison_sga(
     return outputs
 
 
+def compare_localization_modes_sga(
+    image: Image.Image | np.ndarray,
+    catalog_dir: Path,
+    knn_pipeline: CardMatchPipelineV21,
+    sga_pipeline: CardMatchPipelineV21,
+    manual_corners: np.ndarray | list[list[float]] | None = None,
+    title: str = "Localization Mode Comparison (CardMatch v2.2)",
+    save_path: Path | None = None,
+    show_plot: bool = True,
+) -> dict[str, dict[str, CardMatchOutputV21]]:
+    """Perbandingan empat mode lokalisasi dengan label konsisten KNN-Only (v2.2) vs SGA-KNN (v2.2)."""
+    return compare_localization_modes_v2_1(
+        image=image,
+        catalog_dir=catalog_dir,
+        knn_pipeline=knn_pipeline,
+        ga_pipeline=sga_pipeline,
+        manual_corners=manual_corners,
+        title=title,
+        save_path=save_path,
+        show_plot=show_plot,
+        knn_label="KNN-Only (v2.2)",
+        ga_label="SGA-KNN (v2.2)",
+    )
+
+
 __all__ = [
+    "compare_localization_modes_sga",
     "compare_localization_modes_v2_1",
     "format_sga_model_summary",
     "render_demo_comparison_sga",
